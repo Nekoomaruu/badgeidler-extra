@@ -1,6 +1,8 @@
-# Discord 徽章掛機助手
+# BadgeIdler-Extra
 
 [English](README.md) | **繁體中文** | [Bahasa Indonesia](README.id.md)
+
+> **BadgeIdler-Extra** 是 CW106 的 [Discord Badge Idler](https://github.com/CW106/discord-badge-idler) 的分支專案，加入了印尼文介面、檢查更新、更好用的搜尋和使用紀錄等功能。詳見[分支專案與鳴謝](#分支專案與鳴謝)。
 
 一個 Windows 小程式：執行 Discord 會偵測成真遊戲的「假遊戲」，讓 Discord 的活動徽章持續成長。
 
@@ -10,7 +12,7 @@
 | 遊戲款數（Sampler → … → Maverick → Polymath → Universalist，100 款以上） | 自動輪流執行沒玩過的遊戲，每款幾分鐘 |
 | 直播（Newcomer → … → Star → Phenomenon） | 開一個可以拿來直播的視窗，但一定要有人在看才會算 |
 
-介面是 Discord 風格的深色主題，會跟著 Windows 的顯示語言（繁體中文或英文），也可以隨時從右上角的語言選單切換。
+介面是 Discord 風格的深色主題，會跟著 Windows 的顯示語言（繁體中文、英文或印尼文），也可以隨時從右上角的語言選單切換。
 
 ## 原理
 
@@ -20,11 +22,13 @@
 
 不需要你的 Discord token，也不會修改 Discord 程式。除了 Discord 官方程式偵測到遊戲時本來就會回報的資料，不會送出任何東西給 Discord。
 
+另外只會連到 GitHub（`api.github.com`）檢查有沒有新版本；每天最多檢查一次，可以在「鳴謝」分頁關掉。
+
 ## 下載
 
-- **ZIP 版（推薦）**：到[最新版本](../../releases/latest)下載 `DiscordBadgeIdler.zip`，按右鍵選「全部解壓縮」，再打開 `DiscordBadgeIdler` 資料夾，執行裡面的 `DiscordBadgeIdler.exe`。不需要 Python 或其他工具。
-- **單一 EXE 版**：同一頁的 `DiscordBadgeIdler.exe` 把整個程式包成一個檔案。因為它每次開啟都會先把自己解壓縮到暫存資料夾，比較容易被防毒軟體誤判。
-- **Python 版**：把 `discord_badge_idler.py` 和 `start.bat` 放在同一個資料夾，雙擊 `start.bat`。如果找不到含 tkinter 的 Python 3.8 以上版本，它會問你要不要自動安裝。
+- **ZIP 版（推薦）**：到[最新版本](../../releases/latest)下載 `BadgeIdler-Extra.zip`，按右鍵選「全部解壓縮」，再打開 `BadgeIdler-Extra` 資料夾，執行裡面的 `BadgeIdler-Extra.exe`。不需要 Python 或其他工具。
+- **單一 EXE 版**：同一頁的 `BadgeIdler-Extra.exe` 把整個程式包成一個檔案。因為它每次開啟都會先把自己解壓縮到暫存資料夾，比較容易被防毒軟體誤判。
+- **Python 版**：把 `badge_idler_extra.py` 和 `start.bat` 放在同一個資料夾，雙擊 `start.bat`。如果找不到含 tkinter 的 Python 3.8 以上版本，它會問你要不要自動安裝。
 
 ZIP 版和 EXE 版都是每次更新時由 GitHub Actions 用 Nuitka 編譯成的原生程式。每種版本都需要 Windows 10 或 11，以及開著並保持登入的 Discord 電腦版。
 
@@ -34,7 +38,7 @@ ZIP 版和 EXE 版都是每次更新時由 GitHub Actions 用 Nuitka 編譯成�
 
 這是誤判。程式沒有數位簽章，而且會用遊戲的名字執行一個小程式讓 Discord 偵測到，這種行為看起來很像惡意程式，所以 Windows Defender 等防毒軟體有時會把它當成病毒。程式碼全部公開在這個 repo，每個下載檔都是 GitHub Actions 從這些程式碼編譯出來的。
 
-用 VirusTotal 檢查 v1.6：ZIP 版 65 家防毒只有 2 家誤判（[報告](https://www.virustotal.com/gui/file/37f3bad70830aae5448a23d47cc29bb6f1061243d5a3eb855670e8cafdf56d49)），單一 EXE 則有 71 家中的 19 家誤判（[報告](https://www.virustotal.com/gui/file/e830a56d10b3c42b3c83cbb263a6e2a84ea7968bb409c43970a57cdd1b86bf0a)），包括 Microsoft Defender，它把程式判成 `Trojan:Win32/Wacatac.B!ml`。
+用 VirusTotal 檢查 BadgeIdler-Extra v1.8 的 ZIP 版：實際掃描的 63 家防毒沒有任何一家誤判（[報告](https://www.virustotal.com/gui/file/06bdf866db64deefd150fe618de8bae09488910dd8674feac0085fe7aed5729d)）。作為對照，原專案 v1.6 的單一 EXE 有 71 家中的 19 家誤判（[報告](https://www.virustotal.com/gui/file/e830a56d10b3c42b3c83cbb263a6e2a84ea7968bb409c43970a57cdd1b86bf0a)），包括 Microsoft Defender，它把程式判成 `Trojan:Win32/Wacatac.B!ml`。掃描結果會隨時間和版本改變，請當作參考。
 
 - 改用 ZIP 版，它被防毒擋的機會比單一 EXE 小很多。
 - 檔案被 Windows 安全性刪掉的話：打開「Windows 安全性 → 病毒與威脅防護 → 保護歷程記錄」，點那一筆紀錄，選「動作 → 允許在裝置上」，再重新下載。
@@ -43,7 +47,7 @@ ZIP 版和 EXE 版都是每次更新時由 GitHub Actions 用 Nuitka 編譯成�
 
 ## 使用方式
 
-1. 開啟 `DiscordBadgeIdler.exe`（或 `start.bat`）。
+1. 開啟 `BadgeIdler-Extra.exe`（或 `start.bat`）。
 2. 如果缺東西或有問題，到「說明」分頁按「檢查並修復」（見下方）。
 3. **遊戲時數**分頁：按「開始掛時數」。大約 30 秒後，確認 Discord 有顯示「正在玩…」（或看 Discord 設定 →「已登錄的遊戲」）。沒有的話按「Discord 沒偵測到？換一款」（想回去可以按「回到上一款」）。
 4. **遊戲款數**分頁：填入 Discord 上目前的款數和目標，按「開始跑款數」。
@@ -56,6 +60,7 @@ ZIP 版和 EXE 版都是每次更新時由 GitHub Actions 用 Nuitka 編譯成�
 - **搜尋**：遊戲清單上方的搜尋框不分大小寫、重音符號和標點，詞的順序也不影響，還能用 exe 檔名或遊戲 ID 搜尋，打錯一點也找得到。按 **Enter** 選第一個結果、按 **↓** 跳到清單、按 **Esc** 清除。
 - **回到上一款**：遊戲時數分頁的「回到上一款」可以回到剛剛被「換一款」換掉的遊戲（最多往回 50 款），並取消它的「偵測不到」標記。
 - **使用紀錄**分頁：列出用過的所有遊戲，包含上次使用時間、次數和累計時間，可以搜尋和排序。雙擊遊戲（或按「用這款」）就能換成那款；「清除紀錄」會清空清單，但保留「開過」的記號。
+- **鳴謝分頁和更新**：顯示作者資訊，並附上 Discord 伺服器和網站的連結。按「檢查更新」會到 GitHub 看有沒有新版本；開啟程式時也會每天最多自動檢查一次，可以在同一個分頁關掉。
 - **新遊戲通知**：遊戲清單每天會自動更新，程式一直開著也會更新。Discord 新增遊戲時，程式會告訴你是哪幾款，新遊戲在清單裡前面會有 ★（14 天內）。
 - **開機時自動開啟這個程式**和**程式開啟後自動開始掛時數**：電腦重開機後會自動繼續掛。
 - **掛滿 N 小時後自動停止**（遊戲時數分頁）：掛滿設定的時間就會自己停止，電腦也會恢復自動睡眠。Discord 沒開的時間不算。掛到一半才勾選或修改的話，從那時候開始倒數。
@@ -73,7 +78,7 @@ ZIP 版和 EXE 版都是每次更新時由 GitHub Actions 用 Nuitka 編譯成�
 
 程式萬一當掉，會跳出錯誤視窗，並把詳細內容存到資料夾裡的 `crash_log.txt`。Python 版的 `start.bat` 也會把啟動時的錯誤存成 `last_error.txt`。
 
-程式的檔案（假遊戲執行檔、遊戲清單快取、設定和紀錄）放在 `%LOCALAPPDATA%\DiscordBadgeIdler`。
+程式的檔案（假遊戲執行檔、遊戲清單快取、設定和紀錄）放在 `%LOCALAPPDATA%\BadgeIdler-Extra`。
 
 ## 限制
 
@@ -81,6 +86,18 @@ ZIP 版和 EXE 版都是每次更新時由 GitHub Actions 用 Nuitka 編譯成�
 - 直播時數一定要有真人觀看。這個程式不會自動操控 Discord 帳號，因為 self-bot 違反 Discord 的規定。
 - 徽章進度可能要一天左右才會更新。
 - Discord 隨時可能改變偵測方式，不保證掛的時間一定會被計入。
+
+## 分支專案與鳴謝
+
+BadgeIdler-Extra 是 **CW106** 的 [Discord Badge Idler](https://github.com/CW106/discord-badge-idler) 的分支專案，採用 MIT 授權。最初的構想、假遊戲執行檔和最早的版本都是 CW106 的作品；這個分支專案加入了印尼文介面、檢查更新、鳴謝頁面、更好用的搜尋、回到上一款和使用紀錄等功能。
+
+- 分支專案、新增功能與維護：**Nekoomaruu**
+- 本專案：[Nekoomaruu/badgeidler-extra](https://github.com/Nekoomaruu/badgeidler-extra)
+- Discord 伺服器：[discord.gg/X6Z37CZSnF](https://discord.gg/X6Z37CZSnF)
+- 網站：[nekomarugg.xyz](https://nekomarugg.xyz)
+- 原專案：[CW106/discord-badge-idler](https://github.com/CW106/discord-badge-idler)
+
+有問題、錯誤回報或想法，歡迎到 Discord 伺服器告訴我。
 
 ## 免責聲明
 
