@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "discord_badge_idler.py"
+      - "badge_idler_extra.py"
       - ".github/workflows/build.yml"
   workflow_dispatch:
     inputs:
@@ -43,7 +43,7 @@ jobs:
       - name: Read the version
         shell: pwsh
         run: |
-          $text = Get-Content -Raw -Encoding utf8 src/discord_badge_idler.py
+          $text = Get-Content -Raw -Encoding utf8 src/badge_idler_extra.py
           if ($text -match '(?m)^VERSION = "([0-9.]+)"') { $version = $Matches[1] } else { throw "VERSION not found" }
           $commit = "$(git -C src rev-parse HEAD)".Trim()
           Write-Host "Version $version at $commit (EXE: $env:BUILD_EXE, latest: $env:MAKE_LATEST)"
@@ -61,7 +61,7 @@ jobs:
         shell: pwsh
         working-directory: src
         run: |
-          python -c "import pathlib, discord_badge_idler as m; pathlib.Path('BadgeIdlerRunner.cs').write_text(m.RUNNER_SOURCE, encoding='utf-8-sig')"
+          python -c "import pathlib, badge_idler_extra as m; pathlib.Path('BadgeIdlerRunner.cs').write_text(m.RUNNER_SOURCE, encoding='utf-8-sig')"
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /noconfig /target:winexe /optimize+ /codepage:65001 /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /out:BadgeIdlerRunner.exe BadgeIdlerRunner.cs
           if ($LASTEXITCODE -ne 0) { throw "csc failed" }
 
@@ -83,29 +83,29 @@ jobs:
             "--enable-plugin=tk-inter",
             "--windows-console-mode=disable",
             "--include-data-files=BadgeIdlerRunner.exe=BadgeIdlerRunner.exe",
-            "--company-name=DiscordBadgeIdler",
-            "--product-name=DiscordBadgeIdler",
-            "--file-description=DiscordBadgeIdler",
+            "--company-name=BadgeIdler-Extra",
+            "--product-name=BadgeIdler-Extra",
+            "--file-description=BadgeIdler-Extra",
             "--file-version=$fileVersion",
             "--product-version=$fileVersion",
-            "--output-filename=DiscordBadgeIdler.exe"
+            "--output-filename=BadgeIdler-Extra.exe"
           )
-          $hasIcon = python -c "import discord_badge_idler as m; print(hasattr(m, 'make_icon_ico'))"
+          $hasIcon = python -c "import badge_idler_extra as m; print(hasattr(m, 'make_icon_ico'))"
           if ("$hasIcon".Trim() -eq "True") {
-            python -c "import pathlib, discord_badge_idler as m; pathlib.Path('app.ico').write_bytes(m.make_icon_ico())"
+            python -c "import pathlib, badge_idler_extra as m; pathlib.Path('app.ico').write_bytes(m.make_icon_ico())"
             if ($LASTEXITCODE -ne 0) { throw "Couldn't make the icon" }
             $common += "--windows-icon-from-ico=app.ico"
           }
 
           # Folder version, shipped as a ZIP. It runs in place, so antivirus programs flag it less often.
-          python -m nuitka --standalone @common --output-dir=folder discord_badge_idler.py
+          python -m nuitka --standalone @common --output-dir=folder badge_idler_extra.py
           if ($LASTEXITCODE -ne 0) { throw "Nuitka (folder version) failed" }
-          Rename-Item folder/discord_badge_idler.dist DiscordBadgeIdler
+          Rename-Item folder/badge_idler_extra.dist BadgeIdler-Extra
           New-Item -ItemType Directory -Force build | Out-Null
-          Compress-Archive -Path folder/DiscordBadgeIdler -DestinationPath build/DiscordBadgeIdler.zip
+          Compress-Archive -Path folder/BadgeIdler-Extra -DestinationPath build/BadgeIdler-Extra.zip
 
           # Single EXE. It unpacks itself to a temp folder every time it starts.
-          python -m nuitka --onefile @common --output-dir=build discord_badge_idler.py
+          python -m nuitka --onefile @common --output-dir=build badge_idler_extra.py
           if ($LASTEXITCODE -ne 0) { throw "Nuitka (single EXE) failed" }
           Get-ChildItem build -File | Format-Table Name, Length
 
@@ -115,10 +115,10 @@ jobs:
         working-directory: src
         run: |
           $unzipped = Join-Path $env:RUNNER_TEMP "unzipped"
-          Expand-Archive build/DiscordBadgeIdler.zip -DestinationPath $unzipped
+          Expand-Archive build/BadgeIdler-Extra.zip -DestinationPath $unzipped
           $targets = [ordered]@{
-            "ZIP folder" = (Join-Path $unzipped "DiscordBadgeIdler\DiscordBadgeIdler.exe")
-            "single EXE" = (Join-Path (Get-Location) "build\DiscordBadgeIdler.exe")
+            "ZIP folder" = (Join-Path $unzipped "BadgeIdler-Extra\BadgeIdler-Extra.exe")
+            "single EXE" = (Join-Path (Get-Location) "build\BadgeIdler-Extra.exe")
           }
           $env:BADGE_IDLER_LANG = "en"
           $failed = @()
@@ -140,7 +140,7 @@ jobs:
               if (Test-Path $log) { Get-Content $log }
               $crash = Join-Path $data "crash_log.txt"
               if (Test-Path $crash) { Get-Content $crash; $ok = $false }
-              $app = @(Get-Process -Name DiscordBadgeIdler -ErrorAction SilentlyContinue)
+              $app = @(Get-Process -Name BadgeIdler-Extra -ErrorAction SilentlyContinue)
               if ($app.Count -eq 0) { Write-Host "The app is not running."; $ok = $false }
               $runner = Join-Path $data "runner\BadgeIdlerRunner.exe"
               if (Test-Path $runner) {
@@ -149,8 +149,8 @@ jobs:
                 if ($game.HasExited) { Write-Host "The dummy game runner exited early."; $ok = $false } else { Stop-Process -Id $game.Id -Force }
               } else { Write-Host "The dummy game runner was not set up."; $ok = $false }
               $app | Stop-Process -Force -ErrorAction SilentlyContinue
-              for ($i = 0; $i -lt 10 -and @(Get-Process -Name DiscordBadgeIdler -ErrorAction SilentlyContinue).Count -gt 0; $i++) {
-                Get-Process -Name DiscordBadgeIdler -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              for ($i = 0; $i -lt 10 -and @(Get-Process -Name BadgeIdler-Extra -ErrorAction SilentlyContinue).Count -gt 0; $i++) {
+                Get-Process -Name BadgeIdler-Extra -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
                 Start-Sleep -Seconds 1
               }
             } else { Write-Host "Missing: $exe" }
@@ -163,10 +163,10 @@ jobs:
         if: env.BUILD_EXE == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: DiscordBadgeIdler-v${{ env.APP_VERSION }}
+          name: BadgeIdler-Extra-v${{ env.APP_VERSION }}
           path: |
-            src/build/DiscordBadgeIdler.zip
-            src/build/DiscordBadgeIdler.exe
+            src/build/BadgeIdler-Extra.zip
+            src/build/BadgeIdler-Extra.exe
 
       - name: Publish the release for this version
         shell: pwsh
@@ -174,7 +174,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "v$env:APP_VERSION"
-          $title = "Discord Badge Idler $tag"
+          $title = "BadgeIdler-Extra $tag"
           $notes = New-Object System.Collections.Generic.List[string]
           $inside = $false
           foreach ($line in (Get-Content -Encoding utf8 CHANGELOG.md)) {
@@ -188,9 +188,9 @@ jobs:
           $notes.Add("")
           $notes.Add("---")
           if ($env:BUILD_EXE -eq 'true') {
-            $notes.Add("**推薦下載 DiscordBadgeIdler.zip**：解壓縮後，打開資料夾裡的 DiscordBadgeIdler.exe（Windows 10／11）。單一檔案的 DiscordBadgeIdler.exe 也能用，但比較容易被防毒軟體誤判成病毒。被擋下的話請看 [README](https://github.com/$env:GITHUB_REPOSITORY/blob/main/README.zh-TW.md#被防毒擋下怎麼辦)。")
+            $notes.Add("**推薦下載 BadgeIdler-Extra.zip**：解壓縮後，打開資料夾裡的 BadgeIdler-Extra.exe（Windows 10／11）。單一檔案的 BadgeIdler-Extra.exe 也能用，但比較容易被防毒軟體誤判成病毒。被擋下的話請看 [README](https://github.com/$env:GITHUB_REPOSITORY/blob/main/README.zh-TW.md#被防毒擋下怎麼辦)。")
             $notes.Add("")
-            $notes.Add("**Recommended: DiscordBadgeIdler.zip.** Extract it and run DiscordBadgeIdler.exe in the folder (Windows 10/11). The single-file DiscordBadgeIdler.exe works too, but antivirus programs flag it more often. If it gets blocked, see the [README](https://github.com/$env:GITHUB_REPOSITORY/blob/main/README.md#if-your-antivirus-blocks-it).")
+            $notes.Add("**Recommended: BadgeIdler-Extra.zip.** Extract it and run BadgeIdler-Extra.exe in the folder (Windows 10/11). The single-file BadgeIdler-Extra.exe works too, but antivirus programs flag it more often. If it gets blocked, see the [README](https://github.com/$env:GITHUB_REPOSITORY/blob/main/README.md#if-your-antivirus-blocks-it).")
           } else {
             $notes.Add("這個版本只有 Python 版：下載下面的 Source code，解壓縮後雙擊 start.bat（需要 Python 3）。")
             $notes.Add("Python only: download the source code below, unzip it and double-click start.bat (needs Python 3).")
@@ -207,12 +207,12 @@ jobs:
             gh release edit $tag -R $env:GITHUB_REPOSITORY --title $title --notes-file $notesFile $latest
             if ($LASTEXITCODE -ne 0) { throw "Couldn't update the release" }
             if ($env:BUILD_EXE -eq 'true') {
-              gh release upload $tag src/build/DiscordBadgeIdler.zip src/build/DiscordBadgeIdler.exe --clobber -R $env:GITHUB_REPOSITORY
+              gh release upload $tag src/build/BadgeIdler-Extra.zip src/build/BadgeIdler-Extra.exe --clobber -R $env:GITHUB_REPOSITORY
               if ($LASTEXITCODE -ne 0) { throw "Couldn't upload the files" }
             }
           } else {
             $files = @()
-            if ($env:BUILD_EXE -eq 'true') { $files = @("src/build/DiscordBadgeIdler.zip", "src/build/DiscordBadgeIdler.exe") }
+            if ($env:BUILD_EXE -eq 'true') { $files = @("src/build/BadgeIdler-Extra.zip", "src/build/BadgeIdler-Extra.exe") }
             gh release create $tag @files -R $env:GITHUB_REPOSITORY --title $title --notes-file $notesFile --target $env:APP_COMMIT $latest
             if ($LASTEXITCODE -ne 0) { throw "Couldn't create the release" }
           }
