@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-Discord Badge Idler / Discord 徽章掛機助手
-=========================================
+BadgeIdler-Extra
+================
+Fork of "Discord Badge Idler" by CW106 (MIT License): https://github.com/CW106/discord-badge-idler
+Extended and maintained by Nekoomaruu - https://nekomarugg.xyz
 
 EN: Keeps Discord's activity badges growing by running dummy "games" that Discord detects:
     game hours (UNSHAKEABLE -> Eternal), games played (MAVERICK -> Universalist),
     plus a window you can stream (streaming hours still need a real viewer).
     Windows 10/11 + Python 3.8+ (with tkinter). No extra packages.
-    Run: double-click start.bat, or  python discord_badge_idler.py
+    Run: double-click start.bat, or  python badge_idler_extra.py
 
 中文：用「假遊戲」讓 Discord 以為你在玩遊戲，自動累積遊戲時數徽章、遊戲款數徽章，
      另外提供一個可以拿來直播的假遊戲視窗（直播時數一定要有真人在看才會算）。
      需求：Windows 10/11、Python 3.8 以上（要有內建的 tkinter），不用安裝任何套件。
-     執行：雙擊 start.bat，或在命令列輸入  python discord_badge_idler.py
+     執行：雙擊 start.bat，或在命令列輸入  python badge_idler_extra.py
 
 原理 / How it works:
   1. 下載 Discord 公開的「可偵測遊戲清單」（每款遊戲對應的 .exe 名稱）。
@@ -45,6 +47,7 @@ import threading
 import time
 import traceback
 import unicodedata
+import urllib.error
 import urllib.request
 import webbrowser
 import zlib
@@ -62,7 +65,18 @@ except ImportError:  # 少數 Python 安裝沒有 tkinter
 # 基本設定
 # ============================================================================
 
-VERSION = "1.7"
+VERSION = "1.8"
+
+# 關於這個分支專案（顯示在「鳴謝」分頁）
+FORK_AUTHOR = "Nekoomaruu"
+DISCORD_INVITE_URL = "https://discord.gg/X6Z37CZSnF"
+WEBSITE_URL = "https://nekomarugg.xyz"
+ORIGINAL_AUTHOR = "CW106"
+ORIGINAL_REPO_URL = "https://github.com/CW106/discord-badge-idler"
+# 檢查更新用的 GitHub 倉庫（帳號/倉庫名稱）。如果你要再分支出去，記得改成自己的。
+GITHUB_REPO = "Nekoomaruu/badgeidler-extra"
+UPDATE_CHECK_SECONDS = 24 * 3600      # 開著程式時，最多每隔多久自動檢查一次更新
+OLD_DATA_DIR_NAME = "DiscordBadgeIdler"      # 改名前的資料夾名稱（第一次啟動時會把設定複製過來）
 
 # 用 Nuitka 或 PyInstaller 打包成 exe 時為 True
 IS_FROZEN = bool(getattr(sys, "frozen", False)) or "__compiled__" in globals()
@@ -99,7 +113,7 @@ STREAM_TIERS = [("Newcomer", 1), ("Fledgling", 5), ("Breakout", 20), ("Standout"
 
 # 預設值（之後會記住你改過的值）
 DEFAULT_SETTINGS = {
-    "language": "auto",           # "auto"（跟著 Windows）/ "zh" / "en"
+    "language": "auto",           # "auto"（跟著 Windows）/ "zh" / "en" / "id"
     "hours_current": 0,
     "hours_parallel": 1,
     "hours_game_id": "",
@@ -116,6 +130,8 @@ DEFAULT_SETTINGS = {
     "stream_current": 0,
     "hours_pick": "all",          # 時數分頁的遊戲清單範圍
     "stream_pick": "all",         # 直播分頁的遊戲清單範圍
+    "check_updates": True,        # 開啟程式時檢查更新（最多每天一次）
+    "last_update_check": 0.0,     # 上次成功檢查更新的時間
 }
 
 # 介面配色（Discord 深色風格）
@@ -146,12 +162,34 @@ CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # 執行命令�
 
 
 def get_data_dir() -> Path:
-    """資料都放在 %LOCALAPPDATA%\\DiscordBadgeIdler（純英文路徑，比較不會出問題）。"""
+    """資料都放在 %LOCALAPPDATA%\\BadgeIdler-Extra（純英文路徑，比較不會出問題）。"""
     custom = os.environ.get("BADGE_IDLER_DATA")      # 測試用，可以指定別的資料夾
     if custom:
         return Path(custom)
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    return Path(base) / "DiscordBadgeIdler"
+    return Path(base) / "BadgeIdler-Extra"
+
+
+def migrate_old_data(new_dir=None, old_dir=None) -> bool:
+    """改名成 BadgeIdler-Extra 之後，第一次啟動時把舊資料夾的設定和紀錄複製過來。
+    只複製、不動舊資料夾，原版程式還能繼續用。回傳有沒有複製。"""
+    if new_dir is None:
+        if os.environ.get("BADGE_IDLER_DATA"):      # 測試用的自訂資料夾不搬
+            return False
+        new_dir = DATA_DIR
+    if old_dir is None:
+        old_dir = new_dir.parent / OLD_DATA_DIR_NAME
+    try:
+        if (new_dir / "state.json").exists() or not (old_dir / "state.json").is_file():
+            return False
+        new_dir.mkdir(parents=True, exist_ok=True)
+        for name in ("state.json", "detectable.json"):
+            source = old_dir / name
+            if source.is_file():
+                shutil.copy2(source, new_dir / name)
+        return True
+    except OSError:
+        return False
 
 
 DATA_DIR = get_data_dir()
@@ -168,13 +206,13 @@ LOG_FILE = DATA_DIR / "log.txt"
 # 語言（中文／English）：所有畫面上的文字都在這裡，每一項是 (中文, 英文)
 # ============================================================================
 
-LANGUAGES = ("zh", "en")
-LANGUAGE_CHOICES = ("auto", "zh", "en")
-LANGUAGE_LABELS = ("Auto / 自動", "繁體中文", "English")
+LANGUAGES = ("zh", "en", "id")
+LANGUAGE_CHOICES = ("auto", "zh", "en", "id")
+LANGUAGE_LABELS = ("Auto / 自動", "繁體中文", "English", "Bahasa Indonesia")
 
 STRINGS = {
     # ---- 共用 ----
-    "app_name": ("Discord 徽章掛機助手", "Discord Badge Idler"),
+    "app_name": ("BadgeIdler-Extra", "BadgeIdler-Extra"),
     "sep": ("、", ", "),
     "dur_hm": ("{h} 小時 {m} 分", "{h} h {m} min"),
     "dur_h": ("{h} 小時", "{h} h"),
@@ -499,6 +537,44 @@ up more than usual, then decide.
     # ---- 對話框與紀錄 ----
     "started_app": ("{app} v{version} 啟動。資料夾：{folder}", "{app} v{version} started. Data folder: {folder}"),
     "language_changed": ("已切換成中文介面。", "Switched the interface to English."),
+    "tab_credits": ("鳴謝",
+                   "Credits"),
+    "credits_about": ("{app} 是 {original} 的 Discord Badge Idler（MIT 授權）的分支專案，由 {author} 加入新功能並持續維護。\n\n新增：印尼文介面、檢查更新、使用紀錄、更好用的搜尋、回到上一款，以及矮螢幕的版面修正。\n\n感謝 {original} 把原專案開源，讓這個分支專案得以誕生。",
+                     "{app} is a fork of Discord Badge Idler by {original} (MIT License), extended and maintained by {author}.\n\nAdded: Indonesian interface, update checks, history, smarter search, going back to the previous game, and layout fixes for short screens.\n\nThanks to {original} for open-sourcing the original project."),
+    "btn_discord_server": ("加入 Discord 伺服器",
+                          "Join the Discord server"),
+    "btn_website": ("網站",
+                   "Website"),
+    "btn_original": ("原專案（GitHub）",
+                    "Original project (GitHub)"),
+    "btn_project_page": ("本專案（GitHub）",
+                        "This project (GitHub)"),
+    "updates_heading": ("更新",
+                       "Updates"),
+    "btn_check_update": ("檢查更新",
+                        "Check for updates"),
+    "check_update_on_start": ("開啟程式時檢查更新（每天最多一次）",
+                             "Check for updates when the app opens (at most once a day)"),
+    "btn_update_download": ("下載新版本",
+                           "Download the update"),
+    "update_checking": ("正在檢查更新…",
+                       "Checking for updates…"),
+    "update_available": ("有新版本：v{latest}（你目前是 v{current}）",
+                        "A new version is available: v{latest} (you have v{current})"),
+    "update_current": ("已經是最新版本（v{current}）",
+                      "You're on the latest version (v{current})"),
+    "update_none": ("還沒有找到已發佈的版本。",
+                   "No published release was found yet."),
+    "update_failed": ("無法檢查更新：{error}",
+                     "Couldn't check for updates: {error}"),
+    "update_not_configured": ("尚未設定更新來源（程式碼裡的 GITHUB_REPO）。",
+                             "The update source isn't set up yet (GITHUB_REPO in the code)."),
+    "update_chip": ("有新版本 v{latest}",
+                   "New version v{latest}"),
+    "update_log": ("有新版本 v{latest} 可以下載（你目前是 v{current}）。",
+                  "Version v{latest} is available (you have v{current})."),
+    "ask_open_update": ("有新版本 v{latest}（你目前是 v{current}）。\n要開啟下載頁面嗎？",
+                       "Version v{latest} is available (you have v{current}).\nOpen the download page?"),
     "error_occurred": ("發生錯誤：{error}", "An error occurred: {error}"),
     "error_dialog": ("發生錯誤：\n{error}\n\n詳細內容寫在：{path}",
                      "An error occurred:\n{error}\n\nDetails were written to: {path}"),
@@ -600,18 +676,269 @@ up more than usual, then decide.
                       "Idling is still running. Closing the app stops all dummy games.\nClose anyway?"),
 }
 
+# 印尼文（Bahasa Indonesia）。沒有翻譯到的項目會用英文。
+STRINGS_ID = {
+    "app_name": "BadgeIdler-Extra",
+    "sep": ", ",
+    "dur_hm": "{h} jam {m} mnt",
+    "dur_h": "{h} jam",
+    "dur_m": "{m} mnt",
+    "need_tkinter": "Python kamu tidak menyertakan tkinter (modul untuk tampilan).\nInstal ulang Python dari python.org dan centang \"tcl/tk and IDLE\".",
+    "windows_only": "Aplikasi ini hanya bisa dijalankan di Windows.",
+    "already_running": "Aplikasi sudah berjalan. Cek taskbar kamu.",
+    "list_format_bad": "Format daftar game tidak seperti yang diharapkan",
+    "dl_list": "Mengunduh daftar game: {url}",
+    "list_invalid": "Isi daftar game tampak salah",
+    "dl_failed": "Gagal mengunduh: {error}",
+    "dl_no_cache": "Tidak bisa mengunduh daftar game Discord.\nPeriksa koneksi internet kamu, lalu klik \"Muat ulang daftar\".",
+    "using_cache": "Memakai daftar game yang diunduh sebelumnya.",
+    "no_usable_games": "Tidak ada game yang bisa dipakai di dalam daftar.",
+    "csc_missing": "Compiler C# bawaan Windows (csc.exe) tidak ditemukan.\nPastikan .NET Framework 4 terpasang (secara default sudah ada di Windows 10/11), atau pakai versi EXE.",
+    "runner_from_bundle": "Memakai runner game tiruan yang sudah disertakan di aplikasi.",
+    "ask_open_dotnet": "Buka halaman unduhan .NET Framework 4.8?",
+    "fatal_error": "Aplikasi mengalami error dan tidak bisa dilanjutkan:\n\n{error}\n\nDetailnya disimpan di: {path}",
+    "compiling": "Pertama kali dijalankan: mengompilasi runner game tiruan…",
+    "compile_failed": "Gagal mengompilasi runner game tiruan:\n{output}",
+    "compiled": "Runner game tiruan selesai dikompilasi.",
+    "runner_hint": "Gunakan Stop di aplikasi utama untuk mengakhiri",
+    "unsafe_path": "Path tidak aman: {exe}",
+    "err_av": "{error} (kemungkinan diblokir atau dikarantina oleh antivirus)",
+    "err_policy": "{error} (diblokir oleh pengaturan keamanan Windows seperti Smart App Control atau Group Policy)",
+    "err_locked": "{error} (file terkunci atau aksesnya ditolak; mungkin antivirus sedang memindainya)",
+    "runner_missing": "Runner game tiruan hilang (mungkin dihapus antivirus). Tutup lalu buka lagi aplikasinya.",
+    "launch_failed": "Tidak bisa menjalankan \"{name}\": {error}",
+    "now_playing": "Sekarang berpura-pura memainkan: {name}",
+    "none_started": "Tidak ada game tiruan yang bisa dijalankan. Lihat error di atas.",
+    "hours_started": "Mode jam dimulai ({count} sekaligus).",
+    "marked_bad": "\"{name}\" ditandai tidak terdeteksi; berganti ke game lain.",
+    "no_more_games": "Tidak ada game lain yang bisa dipakai untuk berganti.",
+    "no_unplayed": "Tidak ada game yang belum pernah dibuka. Kamu bisa menghapus riwayat di tab Games played.",
+    "only_n_left": "Hanya tersedia {count} game baru.",
+    "variety_started": "Mode jumlah game dimulai: {total} game, masing-masing {duration}, {parallel} sekaligus.",
+    "too_many_failures": "Beberapa game berturut-turut gagal dijalankan, jadi proses dihentikan. Lihat error di atas.",
+    "variety_finished": "Mode jumlah game selesai! {done} selesai, {skipped} dilewati.",
+    "switch_to_hours": "Berpindah otomatis ke mode jam.",
+    "last_summary": "Mode jumlah game terakhir: {done} selesai, {skipped} dilewati.",
+    "stopped_all": "Semua game tiruan dihentikan.",
+    "user_closed": "Kamu menutup jendela \"{name}\", jadi game itu dibuang.",
+    "crash_loop": "\"{name}\" terus keluar sendiri; dilewati.",
+    "restarted": "\"{name}\" keluar sendiri dan dijalankan ulang.",
+    "restart_failed": "Tidak bisa menjalankan ulang \"{name}\": {error}",
+    "game_done": "Game ke-{count} selesai: {name}",
+    "hours_stopped_empty": "Sudah tidak ada game tiruan yang berjalan, jadi mode jam dihentikan.",
+    "auto_stop_set": "Mode jam akan berhenti otomatis setelah {time} lagi idle.",
+    "auto_stop_off": "Berhenti otomatis dimatikan.",
+    "auto_stopped": "Waktu {time} yang kamu atur sudah habis, jadi mode jam berhenti otomatis.",
+    "no_new_games_fallback": "Tidak ada game baru, jadi memilih dari semua game.",
+    "search_label": "Cari game:",
+    "random_pick": "Pilih acak",
+    "list_loading": "Memuat daftar game…",
+    "picked": "Dipilih: {name} (file tiruan: {exe})",
+    "search_count": "{count}{more} game cocok. Kalau kamu tidak memilih, salah satu dari ini dipakai secara acak.",
+    "filter_label": "Tampilkan:",
+    "filter_all": "Semua game",
+    "filter_opened": "Pernah dibuka",
+    "filter_unopened": "Belum pernah dibuka",
+    "filter_new": "Game baru",
+    "only_n_matched": "Hanya {count} game yang cocok dengan filter.",
+    "no_match": "Tidak ada game yang cocok dengan filter. Coba ganti ke \"Semua game\".",
+    "discord_checking": "Discord: memeriksa…",
+    "discord_running": "Discord: ● berjalan",
+    "discord_not_running": "Discord: ● tidak berjalan (game tiruan tidak akan dihitung)",
+    "discord_unknown": "Discord: ● tidak diketahui",
+    "runner_preparing": "Runner game tiruan: menyiapkan…",
+    "runner_ready": "Runner game tiruan: ● siap",
+    "runner_failed_short": "Runner game tiruan: ● gagal",
+    "library_loading": "Daftar game: memuat…",
+    "library_loaded": "Daftar game: {total:,} game di Discord, {usable:,} bisa disimulasikan",
+    "library_failed_short": "Daftar game: ● gagal dimuat",
+    "reload_list": "Muat ulang daftar",
+    "stop_all": "Hentikan semua",
+    "log_title": "Log",
+    "status_idle": "Status: idle",
+    "status_hours": "Status: mode jam ({count} berjalan) | sesi ini {time}",
+    "status_variety": "Status: mode jumlah game ({done}/{total} selesai) | sesi ini {time}",
+    "status_auto_stop": " | berhenti dalam {time}",
+    "status_paused": " | Discord tidak berjalan, timer dijeda",
+    "status_streaming": " | jendela stream terbuka",
+    "total_idle": "Total idle oleh aplikasi ini: {hours:.1f} jam (hanya saat Discord berjalan)",
+    "tab_hours": "Jam bermain",
+    "tab_variety": "Jumlah game",
+    "tab_stream": "Streaming",
+    "tab_help": "Bantuan",
+    "hours_intro": "Menjaga satu game tiruan tetap berjalan supaya Discord menambah jam bermainmu (UNSHAKEABLE → Eternal butuh 5.000 jam). Biarkan PC tetap menyala dan Discord terbuka.",
+    "parallel_label": "Jalankan sekaligus (eksperimental):",
+    "games_unit": "game",
+    "minimize_windows": "Minimalkan jendela game tiruan",
+    "hours_current_label": "Jam bermain saat ini di Discord:",
+    "boot_start": "Buka aplikasi ini saat Windows dinyalakan",
+    "auto_start": "Mulai mode jam saat aplikasi dibuka",
+    "auto_stop_label": "Berhenti otomatis setelah",
+    "auto_stop_unit": "jam idle (waktu saat Discord tertutup tidak dihitung)",
+    "start_hours": "Mulai mode jam",
+    "stop_hours": "Hentikan mode jam",
+    "swap_game": "Tidak terdeteksi Discord? Ganti game",
+    "swap_back": "◀ Game sebelumnya",
+    "back_to": "Kembali ke game sebelumnya: {name}",
+    "no_previous": "Tidak ada game sebelumnya untuk dikembalikan.",
+    "switched_to": "Berganti ke: {name}",
+    "game_already_running": "\"{name}\" sudah berjalan.",
+    "tab_history": "Riwayat",
+    "history_search": "Cari riwayat:",
+    "history_sort": "Urutkan:",
+    "sort_recent": "Terbaru",
+    "sort_count": "Paling sering",
+    "sort_time": "Paling lama",
+    "sort_name": "Nama A–Z",
+    "col_game": "Game",
+    "col_last": "Terakhir dipakai",
+    "col_count": "Kali",
+    "col_time": "Total waktu",
+    "history_use": "Pakai game ini",
+    "history_clear": "Hapus riwayat",
+    "history_summary": "{count} game, total {time}",
+    "history_empty": "Belum ada riwayat.",
+    "history_older": "(lama)",
+    "confirm_clear_history": "Hapus semua riwayat ({count} game)?\nTanda \"pernah dibuka\" tidak terpengaruh.",
+    "cleared_history": "Riwayat dihapus.",
+    "history_pick_first": "Pilih sebuah game dari daftar dulu.",
+    "history_not_in_list": "Game itu sudah tidak ada di daftar game saat ini.",
+    "history_selected": "\"{name}\" dipilih. Klik \"Mulai mode jam\" untuk memakainya.",
+    "running_list": "Berjalan: {names}",
+    "hours_calc": "→ Berikutnya: {tier} ({need:,} jam), kurang {left:,} jam, sekitar {days:.1f} hari jika berjalan 24/7",
+    "hours_max": "→ Kamu sudah di tingkat tertinggi, Eternal!",
+    "variety_intro": "Berputar di antara game yang belum pernah dibuka aplikasi, beberapa menit untuk tiap game. MAVERICK 60 game → Polymath 80 → Universalist 100+.",
+    "games_current_label": "Game yang dimainkan di Discord sekarang:",
+    "games_target_label": "Target:",
+    "games_buffer_label": "Game tambahan sebagai cadangan (sebagian mungkin tidak dihitung):",
+    "minutes_label": "Menit per game:",
+    "variety_parallel_label": "Game sekaligus (eksperimental):",
+    "then_hours": "Setelah selesai, pindah otomatis ke mode jam (memakai pengaturan di tab Jam bermain)",
+    "start_variety": "Mulai mode jumlah game",
+    "stop_variety": "Hentikan mode jumlah game",
+    "clear_played": "Hapus riwayat \"pernah dibuka\"",
+    "tier_games": "{tier} ({count} game)",
+    "games_max": "sudah di tingkat tertinggi",
+    "variety_plan": "Akan menjalankan {total} game ({need} dibutuhkan + {buffer} cadangan), sekitar {duration}.\nTingkat berikutnya: {tiers}",
+    "variety_plan_done": "Kamu sudah mencapai target. Tingkat berikutnya: {tiers}",
+    "variety_part": "{name} (sisa {time})",
+    "variety_info": "Sekarang: {parts}\n{done} selesai, {skipped} dilewati, {queued} antre | sisa sekitar {eta}",
+    "played_count": "{count} game tercatat pernah dibuka (mode jumlah game tidak akan memilihnya lagi).",
+    "stream_intro": "Jam \"streaming ke orang lain\" hanya dihitung saat ada orang yang benar-benar menonton; aplikasi ini tidak bisa memalsukan penonton.\n1. Pilih game lalu klik \"Buka jendela stream\".\n2. Di voice channel Discord, klik \"Share Your Screen\" dan pilih jendela itu.\n3. Minta teman, atau akun keduamu sendiri (misalnya di ponsel), masuk ke voice channel yang sama lalu membuka stream-nya.",
+    "stream_current_label": "Jam streaming saat ini di Discord:",
+    "stream_calc": "→ Berikutnya: {tier} ({need:,} jam), kurang {left:,} jam streaming dengan penonton",
+    "stream_max": "→ Kamu sudah di tingkat tertinggi, Phenomenon!",
+    "open_stream": "Buka jendela stream",
+    "close_stream": "Tutup jendela stream",
+    "stream_open_info": "Jendela stream terbuka: {name}",
+    "stream_closed_info": "Jendela stream: tidak terbuka",
+    "open_folder": "Buka folder data",
+    "clear_bad": "Hapus daftar \"tidak terdeteksi\"",
+    "delete_files": "Hapus semua file game tiruan",
+    "help_text": "MEMULAI\n1. Buka aplikasi desktop Discord dan tetap masuk (login).\n2. Di tab \"Jam bermain\", klik \"Mulai mode jam\" (kalau kamu tidak memilih game, satu game dipilih secara acak).\n3. Tunggu sekitar 30 detik dan pastikan Discord mendeteksinya:\n   • status di bawah avatarmu menampilkan \"Playing <game>\", atau\n   • Discord Settings → Registered Games menampilkan game yang terdeteksi di bagian atas.\n4. Kalau terdeteksi, selesai. Kalau tidak, klik \"Tidak terdeteksi Discord? Ganti game\".\n\nTIGA BADGE\n• Jam bermain: selama game tiruan berjalan dan Discord terbuka, 1 jam idle dihitung 1 jam. Tidak bisa dipercepat.\n• Jumlah game: secara default tiap game berjalan 15 menit, lalu game berikutnya dimulai.\n  Setiap game yang dibuka aplikasi akan diingat, dan mode ini hanya memilih game yang belum pernah dibuka.\n• Menu \"Tampilkan\" di daftar game berpindah antara semua game, game yang pernah dibuka, game yang belum\n  pernah dibuka, dan game baru. Pilihan acak mengikuti pilihan itu.\n• Kamu bisa mencari di daftar game: huruf besar/kecil, aksen, dan tanda baca tidak berpengaruh, kamu bisa\n  memakai nama exe, dan salah ketik sedikit tetap ketemu.\n• \"Game sebelumnya\" kembali ke game yang baru saja diganti oleh \"Ganti game\". Tab Riwayat menampilkan\n  game yang pernah kamu pakai; klik dua kali salah satunya untuk berganti ke game itu.\n• Daftar game memperbarui dirinya setiap hari. Saat Discord menambah game, aplikasi memberi tahu kamu, dan\n  game baru ditandai ★ selama {days} hari.\n• Streaming: hanya dihitung saat ada orang yang benar-benar menonton. Aplikasi ini hanya menyediakan jendela untuk di-stream.\n\nBAIK UNTUK DIKETAHUI\n• Saat idle, aplikasi mencegah Windows tidur sendiri (layar tetap boleh mati).\n  Tidur manual, menutup layar laptop, atau mematikan PC akan menghentikannya.\n• Di tab Jam bermain, \"Berhenti otomatis setelah N jam idle\" menghentikan mode jam sendiri\n  saat waktunya habis. Waktu saat Discord tertutup tidak dihitung. Kalau kamu menyalakan atau mengubahnya saat\n  mode jam berjalan, hitung mundur dimulai dari saat itu.\n• Progres badge mungkin tidak langsung berubah; bisa butuh waktu (bahkan sehari).\n• Kalau badge tidak pernah naik, cek Discord Settings → Activity Privacy dan pastikan\n  berbagi aktivitas yang terdeteksi dinyalakan.\n• Discord bisa mengubah cara deteksi kapan saja, jadi tidak ada jaminan waktunya dihitung.\n• Ini bisa melanggar Ketentuan Layanan Discord. Dalam kasus terburuk badge-mu bisa direset\n  atau akunmu terkena tindakan. Gunakan dengan risikomu sendiri.\n• Menutup aplikasi ini menghentikan semua game tiruan.\n\nAPA ITU \"GAME TIRUAN\"?\nSaat pertama dijalankan, aplikasi memakai compiler C# bawaan Windows (csc.exe) untuk membuat program\njendela yang sangat kecil, lalu menyalinnya dengan nama executable sebuah game (misalnya xxx.exe) dan menjalankannya.\nDiscord melihat program dengan nama itu dan mengira kamu sedang memainkan game tersebut. File-file ini bukan\ngame sungguhan, tidak pernah online, dan bisa dihapus kapan saja.\nLokasi: {data_dir}\n\nEKSPERIMENTAL: MENJALANKAN BEBERAPA SEKALIGUS\nMenjalankan beberapa game tiruan pada waktu yang sama. Kalau Discord menghitung waktu tiap game secara terpisah, jam\nbertambah lebih cepat; bisa juga hanya dihitung sekali. Coba 2-3 game selama sehari, lihat apakah jam badge-mu\nnaik lebih banyak dari biasanya, lalu putuskan.\n",
+    "started_app": "{app} v{version} dimulai. Folder data: {folder}",
+    "language_changed": "Antarmuka diganti ke Bahasa Indonesia.",
+    "error_occurred": "Terjadi error: {error}",
+    "error_dialog": "Terjadi error:\n{error}\n\nDetailnya ditulis ke: {path}",
+    "event_error": "Error saat memproses sebuah event: {error}",
+    "internal_error": "Error internal: {error}",
+    "runner_failed": "Tidak bisa menyiapkan runner game tiruan:\n\n{error}",
+    "runner_failed_log": "Tidak bisa menyiapkan runner game tiruan: {error}",
+    "library_ready_log": "Daftar game dimuat: {count:,} game bisa disimulasikan.",
+    "library_failed_log": "Gagal memuat daftar game: {error}",
+    "list_auto_refresh": "Daftar game sudah lebih dari sehari, jadi diunduh ulang.",
+    "new_games_log": "Discord menambahkan {count} game baru yang bisa di-idle: {names}",
+    "new_games_dialog": "Discord menambahkan {count} game baru yang bisa di-idle:\n\n{names}\n\nGame baru ditandai ★ di daftar selama {days} hari.\nTampilkan hanya game baru di daftar Jam bermain?",
+    "and_more": "…dan {count} lagi",
+    "auto_starting": "Memulai mode jam secara otomatis (sesuai pengaturan).",
+    "stream_window_closed": "Jendela stream ditutup.",
+    "runner_not_ready": "Runner game tiruan masih disiapkan. Tunggu beberapa detik.",
+    "library_not_ready": "Daftar game masih dimuat. Mohon tunggu.",
+    "open_discord": "Buka Discord",
+    "discord_launching": "Membuka Discord…",
+    "discord_launch_failed": "Tidak bisa membuka Discord: {error}",
+    "discord_not_installed": "Aplikasi desktop Discord sepertinya belum terpasang.\nBuka halaman unduhan Discord?",
+    "ask_launch_discord": "Discord tidak berjalan, jadi game tiruan tidak akan dihitung.\nBukakan Discord untukmu?\n\nYa: buka Discord lalu mulai\nTidak: mulai saja\nBatal: jangan mulai dulu",
+    "ask_open_discord_now": "Buka Discord sekarang?",
+    "check_fix": "Periksa & perbaiki",
+    "checking": "Memeriksa dan memperbaiki…",
+    "check_title": "Hasil pemeriksaan",
+    "check_all_ok": "Semuanya terlihat baik!",
+    "chk_app": "Aplikasi: {detail}",
+    "chk_app_exe": "Versi EXE (tidak perlu Python terpisah)",
+    "chk_app_py": "Python {version}, tkinter OK",
+    "chk_folder_ok": "Folder data bisa ditulisi",
+    "chk_folder_fail": "Tidak bisa menulis ke folder data: {error}",
+    "chk_runner_ok": "Runner game tiruan OK",
+    "chk_runner_fixed": "Runner game tiruan hilang dan sudah dibuat ulang",
+    "chk_runner_fail": "Tidak bisa membuat runner game tiruan: {error}",
+    "chk_launch_ok": "Uji coba menjalankan game tiruan berhasil (tidak diblokir antivirus)",
+    "chk_launch_fail": "Uji coba menjalankan game tiruan gagal: {error}",
+    "chk_list_ok": "Daftar game OK ({count:,} game)",
+    "chk_list_fixed": "Daftar game belum dimuat; sudah diunduh ulang ({count:,} game)",
+    "chk_list_fail": "Tidak bisa memuat daftar game: {error}",
+    "chk_discord_running": "Discord berjalan",
+    "chk_discord_closed": "Discord terpasang tetapi tidak berjalan",
+    "chk_discord_missing": "Aplikasi desktop Discord tidak ditemukan",
+    "chk_discord_unknown": "Tidak bisa memastikan apakah Discord berjalan",
+    "self_test_title": "Uji mandiri",
+    "confirm_no_discord": "Discord sepertinya tidak berjalan, jadi game tiruan tidak akan dihitung.\n(Timer dijeda saat Discord tertutup.)\n\nTetap mulai?",
+    "confirm_stop_variety": "Mode jumlah game sedang berjalan. Hentikan dan pindah ke mode jam?",
+    "start_hours_first": "Klik \"Mulai mode jam\" dulu.",
+    "target_reached": "Kamu sudah mencapai target. Naikkan target untuk melanjutkan.",
+    "confirm_stop_hours": "Mode jam sedang berjalan. Hentikan dan pindah ke mode jumlah game?\n(Jam tetap bertambah selama mode jumlah game.)",
+    "no_played": "Belum ada riwayat \"pernah dibuka\".",
+    "confirm_clear_played": "Hapus riwayat \"pernah dibuka\" untuk {count} game?\nMode jumlah game mungkin memilihnya lagi setelah ini.",
+    "cleared_played": "Riwayat \"pernah dibuka\" dihapus.",
+    "bad_empty": "Daftar \"tidak terdeteksi\" kosong.",
+    "confirm_clear_bad": "Hapus {count} game dari daftar \"tidak terdeteksi\"?",
+    "cleared_bad": "Daftar \"tidak terdeteksi\" dihapus.",
+    "stream_already_open": "Jendela stream sudah terbuka.",
+    "stream_open_failed": "Tidak bisa membuka jendela stream: {error}",
+    "stream_opened": "Jendela stream dibuka: {name}. Di voice channel Discord, klik \"Share Your Screen\" dan pilih jendela ini.",
+    "stream_closed_log": "Jendela stream ditutup.",
+    "boot_on": "Aplikasi sekarang akan terbuka saat Windows dinyalakan.",
+    "boot_off": "Aplikasi tidak akan lagi terbuka saat Windows dinyalakan.",
+    "setting_failed": "Tidak bisa mengubah pengaturan: {error}",
+    "suggest_auto_start": "Nyalakan juga \"Mulai mode jam saat aplikasi dibuka\"?\nDengan begitu idle berlanjut sendiri setelah PC dinyalakan ulang.",
+    "stop_first": "Klik \"Hentikan semua\" dulu.",
+    "confirm_delete_files": "Hapus semua file game tiruan?\n(File itu dibuat ulang otomatis di lain waktu.)",
+    "deleted_files": "Semua file game tiruan dihapus.",
+    "confirm_close": "Idle masih berjalan. Menutup aplikasi akan menghentikan semua game tiruan.\nTetap tutup?",
+    "tab_credits": "Kredit",
+    "credits_about": "{app} adalah fork dari Discord Badge Idler karya {original} (Lisensi MIT), dikembangkan dan dirawat oleh {author}.\n\nDitambahkan: antarmuka Bahasa Indonesia, pemeriksaan pembaruan, riwayat, pencarian yang lebih pintar, kembali ke game sebelumnya, dan perbaikan tata letak untuk layar pendek.\n\nTerima kasih kepada {original} yang telah membuka kode proyek aslinya.",
+    "btn_discord_server": "Gabung server Discord",
+    "btn_website": "Website",
+    "btn_original": "Proyek asli (GitHub)",
+    "btn_project_page": "Proyek ini (GitHub)",
+    "updates_heading": "Pembaruan",
+    "btn_check_update": "Periksa pembaruan",
+    "check_update_on_start": "Periksa pembaruan saat aplikasi dibuka (maksimal sekali sehari)",
+    "btn_update_download": "Unduh pembaruan",
+    "update_checking": "Memeriksa pembaruan…",
+    "update_available": "Versi baru tersedia: v{latest} (kamu memakai v{current})",
+    "update_current": "Kamu sudah memakai versi terbaru (v{current})",
+    "update_none": "Belum ada rilis yang dipublikasikan.",
+    "update_failed": "Gagal memeriksa pembaruan: {error}",
+    "update_not_configured": "Sumber pembaruan belum diatur (GITHUB_REPO di dalam kode).",
+    "update_chip": "Versi baru v{latest}",
+    "update_log": "Versi v{latest} tersedia (kamu memakai v{current}).",
+    "ask_open_update": "Versi v{latest} tersedia (kamu memakai v{current}).\nBuka halaman unduhan?",
+}
+
 _current_language = "en"
 
 
 def detect_language() -> str:
-    """依照 Windows 的顯示語言決定：中文 → zh，其他 → en。"""
+    """依照 Windows 的顯示語言決定：中文 → zh、印尼文 → id，其他 → en。"""
     forced = os.environ.get("BADGE_IDLER_LANG")      # 測試用
     if forced in LANGUAGES:
         return forced
     if os.name == "nt":
         try:
             lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-            return "zh" if (lang_id & 0x3FF) == 0x04 else "en"     # 0x04 = 中文
+            primary = lang_id & 0x3FF
+            return "zh" if primary == 0x04 else "id" if primary == 0x21 else "en"     # 0x04 = 中文、0x21 = 印尼文
         except Exception:
             pass
     try:
@@ -619,11 +946,11 @@ def detect_language() -> str:
         name = (locale.getlocale()[0] or "").lower()
     except Exception:
         name = ""
-    return "zh" if name.startswith(("zh", "chinese")) else "en"
+    return "zh" if name.startswith(("zh", "chinese")) else "id" if name.startswith(("id", "indonesian")) else "en"
 
 
 def resolve_language(choice: str) -> str:
-    """設定值（auto / zh / en）→ 實際使用的語言。"""
+    """設定值（auto / zh / en / id）→ 實際使用的語言。"""
     return choice if choice in LANGUAGES else detect_language()
 
 
@@ -639,7 +966,12 @@ def current_language() -> str:
 def t(key: str, **values) -> str:
     """取得目前語言的文字。t("now_playing", name="Minecraft") → 「開始假裝在玩：Minecraft」"""
     zh, en = STRINGS[key]
-    text = zh if _current_language == "zh" else en
+    if _current_language == "zh":
+        text = zh
+    elif _current_language == "id":
+        text = STRINGS_ID.get(key, en)
+    else:
+        text = en
     return text.format(**values) if values else text
 
 
@@ -649,6 +981,68 @@ set_language(detect_language())
 # ============================================================================
 # 小工具
 # ============================================================================
+
+def parse_version(text):
+    """"v1.8" → (1, 8)；看不懂就回傳 None。"""
+    match = re.match(r"\s*[vV]?(\d+(?:\.\d+)*)", str(text))
+    return tuple(int(part) for part in match.group(1).split(".")) if match else None
+
+
+def is_newer(latest, current) -> bool:
+    """latest 是不是比 current 新（1.8 和 1.8.0 視為相同）。"""
+    a, b = parse_version(latest), parse_version(current)
+    if a is None or b is None:
+        return False
+    size = max(len(a), len(b))
+    return a + (0,) * (size - len(a)) > b + (0,) * (size - len(b))
+
+
+def update_source_configured() -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", GITHUB_REPO)) and "YOUR_GITHUB_USERNAME" not in GITHUB_REPO
+
+
+class UpdateNotFound(Exception):
+    """這個倉庫還沒有發佈任何版本（或倉庫不存在）。"""
+
+
+def fetch_latest_release(repo: str, timeout: float = 10, opener=None):
+    """向 GitHub 查詢最新發佈的版本，回傳 (版本標籤, 下載頁面網址)。只會連到 api.github.com。"""
+    opener = opener or urllib.request.urlopen
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/releases/latest",
+        headers={"User-Agent": f"BadgeIdler-Extra/{VERSION}", "Accept": "application/vnd.github+json"})
+    try:
+        with opener(request, timeout=timeout) as response:
+            data = json.loads(response.read(1_000_000).decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise UpdateNotFound() from exc
+        raise
+    tag = data.get("tag_name") if isinstance(data, dict) else None
+    if not isinstance(tag, str) or parse_version(tag) is None:
+        raise ValueError("unexpected response")
+    url = data.get("html_url")
+    if not (isinstance(url, str) and url.lower().startswith(f"https://github.com/{repo}/".lower())):
+        url = f"https://github.com/{repo}/releases/latest"
+    return tag.strip()[:40], url
+
+
+def describe_update_error(exc) -> str:
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTP {exc.code}"
+    if isinstance(exc, urllib.error.URLError):
+        return str(exc.reason)[:150]
+    return (str(exc) or exc.__class__.__name__)[:150]
+
+
+def open_url(url: str) -> None:
+    """用預設瀏覽器開網頁（只開 https 網址）。"""
+    if isinstance(url, str) and url.startswith("https://"):
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+
 
 def fmt_duration(seconds: float) -> str:
     """秒數 → 時:分:秒"""
@@ -1056,8 +1450,8 @@ def find_new_games(library, path=None) -> list:
 # 假遊戲執行器（C# 小程式，第一次執行時自動用 Windows 內建的 csc.exe 編譯）
 # ============================================================================
 
-RUNNER_SOURCE = r"""// Discord Badge Idler - dummy game window
-// Compiled automatically by discord_badge_idler.py (C# 5 / .NET Framework 4)
+RUNNER_SOURCE = r"""// BadgeIdler-Extra - dummy game window
+// Compiled automatically by badge_idler_extra.py (C# 5 / .NET Framework 4)
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -1191,7 +1585,7 @@ namespace BadgeIdler
                 }
                 DrawLine(g, gameTitle, titleFont, h / 2 - 110, 70);
                 DrawLine(g, clock, clockFont, h / 2 - 30, 100);
-                DrawLine(g, "Discord Badge Idler", hintFont, h - 40, 30);
+                DrawLine(g, "BadgeIdler-Extra", hintFont, h - 40, 30);
             }
             else
             {
@@ -2015,7 +2409,7 @@ def launch_discord() -> bool:
 
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_VALUE = "DiscordBadgeIdler"
+RUN_VALUE = "BadgeIdler-Extra"
 
 
 def autostart_command() -> str:
@@ -2063,7 +2457,7 @@ def acquire_single_instance() -> bool:
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
         kernel32.CreateMutexW.restype = wintypes.HANDLE
-        handle = kernel32.CreateMutexW(None, False, "Local\\DiscordBadgeIdler")
+        handle = kernel32.CreateMutexW(None, False, "Local\\BadgeIdler-Extra")
         if handle and ctypes.get_last_error() == 183:      # ERROR_ALREADY_EXISTS
             return False
         _instance_mutex = handle
@@ -2497,6 +2891,7 @@ class App:
         self.root.after(200, self._poll_events)
         self.root.after(1000, self._tick)
         self.root.after(LIST_CHECK_MS, self._auto_refresh_library)
+        self.root.after(5000, self._auto_check_updates)
         self.root.after(50, lambda: use_dark_title_bar(self.root))
 
     # ---------- 變數 ----------
@@ -2516,6 +2911,10 @@ class App:
         self.var_auto_stop_hours = tk.DoubleVar(value=s["auto_stop_hours"])
         self.var_boot = tk.BooleanVar(value=get_autostart())
         self.var_stream_current = tk.IntVar(value=s["stream_current"])
+        self.var_check_updates = tk.BooleanVar(value=s["check_updates"])
+        self._update_state = ()          # ("checking",) / ("available", 版本, 網址) / ("current",) / ("none",) / ("error", 原因) / ("notcfg",)
+        self._update_checking = False
+        self._update_url = ""
 
     def _bind_traces(self) -> None:
         for var in (self.var_hours_current, self.var_games_current, self.var_games_target,
@@ -2772,10 +3171,12 @@ class App:
             ttk.Label(header, image=self.icon_small, style="Root.TLabel").pack(side="left", padx=(0, 10))
         self.translate(ttk.Label(header, style="Title.TLabel"), "app_name").pack(side="left")
         ttk.Label(header, text="v" + VERSION, style="Pill.TLabel").pack(side="left", padx=(10, 0))
+        self.lbl_update_chip = ttk.Label(header, text="", style="Pill.TLabel", cursor="hand2")     # 有新版本時才會顯示
+        self.lbl_update_chip.bind("<Button-1>", lambda event: self.open_update_page())
         language_box = ttk.Frame(header, style="Root.TFrame")
         language_box.pack(side="right")
-        ttk.Label(language_box, text="語言 / Language", style="RootMuted.TLabel").pack(side="left", padx=(0, 6))
-        self.cmb_language = ttk.Combobox(language_box, state="readonly", width=12, values=LANGUAGE_LABELS)
+        ttk.Label(language_box, text="語言 / Language / Bahasa", style="RootMuted.TLabel").pack(side="left", padx=(0, 6))
+        self.cmb_language = ttk.Combobox(language_box, state="readonly", width=16, values=LANGUAGE_LABELS)
         self.cmb_language.current(LANGUAGE_CHOICES.index(self.state.settings["language"]))
         self.cmb_language.bind("<<ComboboxSelected>>", self._on_language_selected)
         self.cmb_language.pack(side="left")
@@ -2811,6 +3212,7 @@ class App:
         # ---- 紀錄（先放在最下面，視窗太矮時才不會被擠掉）----
         log_box = ttk.Frame(root, style="Root.TFrame", padding=(12, 0, 12, 12))
         log_box.pack(side="bottom", fill="x")
+        self._log_box, self._log_hidden, self._log_level, self._layout_job = log_box, False, 0, None
         self.translate(ttk.Label(log_box, style="Section.TLabel"), "log_title").pack(anchor="w", pady=(0, 4))
         log_card = ttk.Frame(log_box, style="Card.TFrame")
         log_card.pack(fill="x")
@@ -2830,6 +3232,38 @@ class App:
         self._build_stream_tab(notebook)
         self._build_history_tab(notebook)
         self._build_help_tab(notebook)
+        self._build_credits_tab(notebook)
+        root.bind("<Configure>", self._on_root_configure)
+        root.after(200, self._apply_height_layout)
+
+    # 視窗高度（縮放前的像素）低於這些值時，先把紀錄縮成 2 行、再整個收起來，
+    # 把空間留給遊戲清單；不然矮螢幕上遊戲清單和搜尋列會被壓到看不見。
+    LOG_SHORT_BELOW = 800
+    LOG_HIDE_BELOW = 740
+
+    def _on_root_configure(self, event) -> None:
+        if event.widget is not self.root:
+            return
+        if self._layout_job is not None:
+            self.root.after_cancel(self._layout_job)
+        self._layout_job = self.root.after(60, self._apply_height_layout)
+
+    def _apply_height_layout(self) -> None:
+        self._layout_job = None
+        height = self.root.winfo_height() / max(self.ui_scale, 1.0)
+        level = 2 if height < self.LOG_HIDE_BELOW else 1 if height < self.LOG_SHORT_BELOW else 0
+        if level == self._log_level:
+            return
+        self._log_level = level
+        if level == 2:
+            if not self._log_hidden:
+                self._log_box.pack_forget()
+                self._log_hidden = True
+            return
+        self.txt_log.configure(height=2 if level == 1 else 5)
+        if self._log_hidden:
+            self._log_box.pack(side="bottom", fill="x", before=self.notebook)
+            self._log_hidden = False
 
     def _build_hours_tab(self, notebook) -> None:
         tab = ttk.Frame(notebook, padding=(16, 14))
@@ -3100,6 +3534,153 @@ class App:
             self.log(t("cleared_history"))
             self._refresh_history()
 
+    def _build_credits_tab(self, notebook) -> None:
+        tab = ttk.Frame(notebook, padding=(16, 14))
+        self.tab_credits = tab
+        self._add_tab(notebook, tab, "tab_credits")
+        self.lbl_credits_title = ttk.Label(tab, font=self.font_title)
+        self.lbl_credits_title.pack(anchor="w")
+        self.lbl_credits_about = ttk.Label(tab, justify="left", wraplength=self.wrap, style="Muted.TLabel")
+        self.lbl_credits_about.pack(anchor="w", pady=(8, 0))
+
+        links = ttk.Frame(tab)
+        links.pack(anchor="w", pady=(14, 0))
+        self.translate(ttk.Button(links, style="Accent.TButton", command=lambda: open_url(DISCORD_INVITE_URL)),
+                       "btn_discord_server").pack(side="left")
+        self.translate(ttk.Button(links, command=lambda: open_url(WEBSITE_URL)),
+                       "btn_website").pack(side="left", padx=(8, 0))
+        self.translate(ttk.Button(links, command=lambda: open_url(ORIGINAL_REPO_URL)),
+                       "btn_original").pack(side="left", padx=(8, 0))
+        self.btn_project_page = self.translate(ttk.Button(links, command=lambda: open_url(f"https://github.com/{GITHUB_REPO}"),
+                                                          state="normal" if update_source_configured() else "disabled"),
+                                               "btn_project_page")
+        self.btn_project_page.pack(side="left", padx=(8, 0))
+
+        ttk.Separator(tab).pack(fill="x", pady=14)
+        heading = ttk.Label(tab, font=self.font_bold)
+        heading.pack(anchor="w")
+        self.translate(heading, "updates_heading")
+        row = ttk.Frame(tab)
+        row.pack(anchor="w", pady=(8, 0))
+        self.btn_check_update = self.translate(ttk.Button(row, command=lambda: self.check_updates(manual=True)),
+                                               "btn_check_update")
+        self.btn_check_update.pack(side="left")
+        self.btn_update_download = self.translate(ttk.Button(row, command=self.open_update_page, state="disabled",
+                                                             style="Accent.TButton"), "btn_update_download")
+        self.btn_update_download.pack(side="left", padx=(8, 0))
+        self.lbl_update_status = ttk.Label(tab, text="", justify="left", wraplength=self.wrap, style="Muted.TLabel")
+        self.lbl_update_status.pack(anchor="w", pady=(8, 0))
+        self.translate(ttk.Checkbutton(tab, variable=self.var_check_updates, command=self._save_settings),
+                       "check_update_on_start").pack(anchor="w", pady=(8, 0))
+        self._language_updaters.append(self._render_credits)
+        self._render_credits()
+
+    def _render_credits(self) -> None:
+        self.lbl_credits_title.configure(text=f"{t('app_name')} v{VERSION}")
+        self.lbl_credits_about.configure(text=t("credits_about", app=t("app_name"), author=FORK_AUTHOR,
+                                                original=ORIGINAL_AUTHOR))
+        self._render_update_status()
+
+    def _render_update_status(self) -> None:
+        if not hasattr(self, "lbl_update_status"):
+            return
+        state = self._update_state or ("",)
+        kind = state[0]
+        text = ""
+        if kind == "checking":
+            text = t("update_checking")
+        elif kind == "available":
+            text = t("update_available", latest=state[1], current=VERSION)
+        elif kind == "current":
+            text = t("update_current", current=VERSION)
+        elif kind == "none":
+            text = t("update_none")
+        elif kind == "error":
+            text = t("update_failed", error=state[1])
+        elif kind == "notcfg":
+            text = t("update_not_configured")
+        self.lbl_update_status.configure(text=text)
+        if kind == "available":
+            self.lbl_update_chip.configure(text=t("update_chip", latest=state[1]))
+            if not self.lbl_update_chip.winfo_manager():
+                self.lbl_update_chip.pack(side="left", padx=(8, 0))
+            self.btn_update_download.configure(state="normal")
+        else:
+            if self.lbl_update_chip.winfo_manager():
+                self.lbl_update_chip.pack_forget()
+            self.btn_update_download.configure(state="disabled")
+
+    def open_update_page(self) -> None:
+        if self._update_url:
+            open_url(self._update_url)
+
+    def check_updates(self, manual: bool) -> None:
+        """到 GitHub 查有沒有新版本（背景執行，不會卡住畫面）。manual=True 是按鈕觸發，有新版會問要不要開下載頁面。"""
+        if not update_source_configured():
+            if manual:
+                self._update_state = ("notcfg",)
+                self._render_update_status()
+            return
+        if self._update_checking:
+            return
+        self._update_checking = True
+        self.btn_check_update.configure(state="disabled")
+        if manual:
+            self._update_state = ("checking",)
+            self._render_update_status()
+        threading.Thread(target=self._update_worker, args=(manual,), daemon=True).start()
+
+    def _update_worker(self, manual: bool) -> None:
+        try:
+            tag, url = fetch_latest_release(GITHUB_REPO)
+            result = ("ok", tag, url)
+        except UpdateNotFound:
+            result = ("none",)
+        except Exception as exc:
+            result = ("error", describe_update_error(exc))
+        self.events.put(("update_result", (manual, result)))
+
+    def _on_update_result(self, manual: bool, result) -> None:
+        self._update_checking = False
+        self.btn_check_update.configure(state="normal")
+        kind = result[0]
+        if kind == "ok":
+            tag, url = result[1], result[2]
+            self.state.settings["last_update_check"] = time.time()
+            if is_newer(tag, VERSION):
+                latest = ".".join(str(part) for part in parse_version(tag))
+                self._update_url = url
+                self._update_state = ("available", latest, url)
+                self.log(t("update_log", latest=latest, current=VERSION))
+                self._render_update_status()
+                if manual and messagebox.askyesno(t("app_name"), t("ask_open_update", latest=latest, current=VERSION)):
+                    open_url(url)
+            else:
+                self._update_url = ""
+                self._update_state = ("current",)
+                self._render_update_status()
+        elif kind == "none":
+            self.state.settings["last_update_check"] = time.time()
+            self._update_state = ("none",)
+            self._render_update_status()
+        else:
+            if manual or self._update_state[:1] == ("checking",):
+                self._update_state = ("error", result[1])
+                self._render_update_status()
+        self.state.save()
+
+    def _auto_check_updates(self) -> None:
+        """開著程式時，每小時看一次：超過一天沒檢查，而且你沒有關掉這個功能，就檢查更新。"""
+        try:
+            settings = self.state.settings
+            last = settings.get("last_update_check", 0.0)
+            now = time.time()
+            stale = not (isinstance(last, float) and math.isfinite(last)) or last > now + 3600 or now - last >= UPDATE_CHECK_SECONDS
+            if settings.get("check_updates") and stale:
+                self.check_updates(manual=False)
+        finally:
+            self.root.after(LIST_CHECK_MS, self._auto_check_updates)
+
     def _build_help_tab(self, notebook) -> None:
         tab = ttk.Frame(notebook, padding=(16, 14))
         self._add_tab(notebook, tab, "tab_help")
@@ -3281,6 +3862,8 @@ class App:
             messagebox.showerror(t("app_name"), t("runner_failed", error=message))
             if csc_missing and messagebox.askyesno(t("app_name"), t("ask_open_dotnet")):
                 webbrowser.open(DOTNET_DOWNLOAD_URL)
+        elif kind == "update_result":
+            self._on_update_result(*payload)
         elif kind == "library_ok":
             first = self.library is None
             self.library = payload
@@ -3811,6 +4394,7 @@ class App:
         s["minimized"] = bool(self.var_minimized.get())
         s["auto_start"] = bool(self.var_auto_start.get())
         s["auto_stop"] = bool(self.var_auto_stop.get())
+        s["check_updates"] = bool(self.var_check_updates.get())
         hours = self._read_auto_stop_hours()
         if hours is not None:
             s["auto_stop_hours"] = hours
@@ -3840,6 +4424,7 @@ class App:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    migrate_old_data()
     saved = State(STATE_FILE)
     saved.load()
     set_language(resolve_language(saved.settings["language"]))     # 開視窗前的訊息也用你選的語言
