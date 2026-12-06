@@ -2,8 +2,16 @@
 
 每個版本都可以在 [Releases](../../releases) 下載。
 Every version can be downloaded from [Releases](../../releases).
+v1.6 及以前是原專案 CW106/discord-badge-idler 的版本。
+Versions up to v1.6 are from the original project, CW106/discord-badge-idler.
 
-## v1.7
+## v1.8
+
+**BadgeIdler-Extra：新功能與更名**
+- 專案更名為 BadgeIdler-Extra（CW106 的 Discord Badge Idler 的分支專案，MIT 授權）。執行檔、壓縮檔和資料夾都改名；第一次啟動時會把舊版資料夾（DiscordBadgeIdler）裡的設定和使用紀錄複製過來，舊資料夾不會被動到
+- 新增印尼文介面（Bahasa Indonesia）；語言選單有三個選項，「自動」也認得印尼文版的 Windows
+- 新增「鳴謝」分頁：原專案和作者、Discord 伺服器與網站的連結
+- 新增檢查更新：可以手動按鈕檢查；開啟程式時預設每天最多自動檢查一次（可以在「鳴謝」分頁關掉），有新版本時標題列會出現提示。只會連到 GitHub（api.github.com）
 
 **搜尋、上一款、使用紀錄**
 - 遊戲清單的搜尋更聰明：不分大小寫、重音符號和標點（"counter strike" 找得到 "Counter-Strike"），詞的順序不影響，也能用 exe 檔名或遊戲 ID 搜尋，打錯一點也找得到；結果依符合程度排序
@@ -12,6 +20,13 @@ Every version can be downloaded from [Releases](../../releases).
 - 新的「使用紀錄」分頁：列出用過的遊戲、上次使用時間、次數和累計時間，可以搜尋和排序；雙擊（或按「用這款」）就能換成那款，也能按「清除紀錄」
 - 使用紀錄存在 state.json（最多 1,000 款），舊版的存檔照樣可以讀取
 - 修正：螢幕縮放 125% 以上時視窗可以縮到比內容還小，搜尋列等控制項會被擠掉；現在最小視窗大小會跟著縮放，搜尋框也可以縮小，太窄時「範圍」和「隨機挑」會換到下一行
+- 修正：螢幕比較矮（例如 768 像素高）時，遊戲清單和搜尋列會被壓到看不見；現在視窗高度不夠時，會先把紀錄區縮成 2 行，再整個收起來，把空間留給遊戲清單
+
+**BadgeIdler-Extra: new features and rename**
+- The project is now called BadgeIdler-Extra (a fork of Discord Badge Idler by CW106, MIT License). The exe, the ZIP and the folders are renamed; on first start the settings and history from the old DiscordBadgeIdler folder are copied over, and the old folder is left untouched
+- New Indonesian interface (Bahasa Indonesia); the language menu has three choices and "Auto" also recognizes Indonesian Windows
+- New Credits tab: the original project and author, and links to the Discord server and website
+- New update check: run it manually with a button; by default the app also checks at most once a day when it opens (can be turned off in the Credits tab) and shows a notice in the title bar when a new version exists. It only contacts GitHub (api.github.com)
 
 **Search, previous game and history**
 - Smarter game search: ignores case, accents and punctuation ("counter strike" finds "Counter-Strike"), doesn't care about word order, also matches exe names and game IDs, and tolerates small typos; results are ranked by how well they match
@@ -20,6 +35,7 @@ Every version can be downloaded from [Releases](../../releases).
 - New History tab: lists the games you've used with last used time, times used and total time, with search and sorting; double-click (or "Use this game") to switch to one, or "Clear history"
 - History is stored in state.json (up to 1,000 games); older save files still load
 - Fix: at 125%+ display scaling the window could be shrunk smaller than its content, squeezing the search row and other controls out; the minimum window size now scales too, the search box can shrink, and *Show* / *Pick random* move to a second row when the window is narrow
+- Fix: on short screens (e.g. 768 px tall) the game list and search row were squeezed out of view; when the window is too short the log area now shrinks to 2 lines and then hides completely, leaving the space to the game list
 
 ## v1.6
 
