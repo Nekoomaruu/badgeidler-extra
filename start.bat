@@ -1,14 +1,14 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title Discord Badge Idler
-set "APP=%~dp0discord_badge_idler.py"
+title BadgeIdler-Extra
+set "APP=%~dp0badge_idler_extra.py"
 set "ERRLOG=%~dp0last_error.txt"
 set "PYEXE="
 
 if not exist "%APP%" (
-    echo [!] discord_badge_idler.py was not found next to this file.
-    echo     Put start.bat and discord_badge_idler.py in the same folder.
+    echo [!] badge_idler_extra.py was not found next to this file.
+    echo     Put start.bat and badge_idler_extra.py in the same folder.
     pause
     exit /b 1
 )
