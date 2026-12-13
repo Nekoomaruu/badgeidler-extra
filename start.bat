@@ -30,6 +30,12 @@ goto manual
 
 :run
 echo Starting with %PYEXE%
+"%PYEXE%" -c "import customtkinter" >nul 2>nul
+if errorlevel 1 (
+    echo Installing the new interface ^(customtkinter^), one moment...
+    "%PYEXE%" -m pip install --user --disable-pip-version-check --quiet customtkinter==5.2.2
+    if errorlevel 1 echo [!] Could not install customtkinter. The classic interface will be used.
+)
 "%PYEXE%" "%APP%" %* 2> "%ERRLOG%"
 set "CODE=%errorlevel%"
 if "%CODE%"=="0" (
