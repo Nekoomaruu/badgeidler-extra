@@ -8,12 +8,13 @@ Extended and maintained by Nekoomaruu - https://nekomarugg.xyz
 EN: Keeps Discord's activity badges growing by running dummy "games" that Discord detects:
     game hours (UNSHAKEABLE -> Eternal), games played (MAVERICK -> Universalist),
     plus a window you can stream (streaming hours still need a real viewer).
-    Windows 10/11 + Python 3.8+ (with tkinter). No extra packages.
+    Windows 10/11 + Python 3.8+ (with tkinter). The new interface needs customtkinter
+    (start.bat installs it; without it the classic interface is used).
     Run: double-click start.bat, or  python badge_idler_extra.py
 
 中文：用「假遊戲」讓 Discord 以為你在玩遊戲，自動累積遊戲時數徽章、遊戲款數徽章，
      另外提供一個可以拿來直播的假遊戲視窗（直播時數一定要有真人在看才會算）。
-     需求：Windows 10/11、Python 3.8 以上（要有內建的 tkinter），不用安裝任何套件。
+  需求：Windows 10/11、Python 3.8 以上（要有內建的 tkinter）。新介面需要 customtkinter（start.bat 會自動安裝，沒有的話就用舊介面）。
      執行：雙擊 start.bat，或在命令列輸入  python badge_idler_extra.py
 
 原理 / How it works:
@@ -59,13 +60,17 @@ try:
     from tkinter import messagebox, ttk
 except ImportError:  # 少數 Python 安裝沒有 tkinter
     tk = None
+try:                    # 新介面用的套件；沒有的話就用舊介面（不影響其他功能）
+    import customtkinter as ctk
+except Exception:
+    ctk = None
 
 
 # ============================================================================
 # 基本設定
 # ============================================================================
 
-VERSION = "1.8"
+VERSION = "1.9"
 
 # 關於這個分支專案（顯示在「鳴謝」分頁）
 FORK_AUTHOR = "Nekoomaruu"
@@ -132,6 +137,8 @@ DEFAULT_SETTINGS = {
     "stream_pick": "all",         # 直播分頁的遊戲清單範圍
     "check_updates": True,        # 開啟程式時檢查更新（最多每天一次）
     "last_update_check": 0.0,     # 上次成功檢查更新的時間
+    "onboarding_done": False,     # 看過第一次開啟的教學了
+    "ui": "new",                  # "new"（新介面）/ "classic"（舊介面），重新啟動後生效
 }
 
 # 介面配色（Discord 深色風格）
@@ -573,6 +580,60 @@ up more than usual, then decide.
                    "New version v{latest}"),
     "update_log": ("有新版本 v{latest} 可以下載（你目前是 v{current}）。",
                   "Version v{latest} is available (you have v{current})."),
+    "tab_settings": ("設定",
+                    "Settings"),
+    "settings_general": ("一般",
+                        "General"),
+    "settings_startup": ("啟動",
+                        "Startup"),
+    "settings_maintenance": ("資料與維護",
+                            "Data & maintenance"),
+    "settings_language": ("語言：",
+                         "Language:"),
+    "ui_choice_label": ("介面：",
+                       "Interface:"),
+    "ui_new": ("新介面",
+              "New interface"),
+    "ui_classic": ("舊介面",
+                  "Classic interface"),
+    "ui_restart_note": ("重新啟動程式後才會套用介面的變更。",
+                       "Restart the app to apply the interface change."),
+    "ui_try_new": ("試用新介面（重新啟動後生效）",
+                  "Try the new interface (applies after a restart)"),
+    "show_tutorial": ("重新看教學",
+                     "Show the tutorial again"),
+    "onb_step": ("第 {n} 步，共 {total} 步",
+                "Step {n} of {total}"),
+    "onb_next": ("下一步",
+                "Next"),
+    "onb_back": ("上一步",
+                "Back"),
+    "onb_skip": ("略過",
+                "Skip"),
+    "onb_finish": ("開始使用",
+                  "Get started"),
+    "onb_title_1": ("歡迎使用 BadgeIdler-Extra",
+                   "Welcome to BadgeIdler-Extra"),
+    "onb_body_1": ("這個程式會在你的電腦上執行假的遊戲，讓 Discord 以為你正在玩，藉此增加遊戲時數、遊玩過的遊戲數量和直播時數的徽章進度。\n\n它不需要你的 Discord token，也不會碰你的 Discord 帳號。",
+                  "This app runs dummy games on your PC so Discord thinks you're playing them. That raises the progress of your play-time, games-played and streaming badges.\n\nIt doesn't need your Discord token and never touches your Discord account."),
+    "onb_risk": ("我了解偽造遊戲活動可能違反 Discord 的服務條款，使用風險由我自己承擔。",
+                "I understand that faking game activity may break Discord's Terms of Service, and I use this app at my own risk."),
+    "onb_title_2": ("運作方式",
+                   "How it works"),
+    "onb_point_1": ("開著 Discord 電腦版並保持登入。Discord 沒開的話，掛機時間不會被計算。",
+                   "Keep the Discord desktop app open and signed in. Time isn't counted while it's closed."),
+    "onb_point_2": ("選一種模式：遊戲時數、遊戲款數，或直播。每個頁面都有說明。",
+                   "Pick a mode: game hours, games played, or streaming. Each page explains what it does."),
+    "onb_point_3": ("讓電腦保持開機。徽章進度可能要等一段時間（甚至一天）才會更新。",
+                   "Leave the PC on. Badge progress can take a while (even a day) to update."),
+    "onb_title_3": ("快速設定",
+                   "Quick setup"),
+    "onb_title_4": ("準備好了！",
+                   "You're all set!"),
+    "onb_body_4": ("你隨時可以在「設定」頁面修改這些選項，也能在那裡重新看這份教學。\n\n建議先按「快速檢查」，確認一切正常。",
+                  "You can change these options any time on the Settings page, and replay this tutorial there too.\n\nWe recommend running a quick check first to make sure everything works."),
+    "onb_run_check": ("快速檢查",
+                     "Run a quick check"),
     "ask_open_update": ("有新版本 v{latest}（你目前是 v{current}）。\n要開啟下載頁面嗎？",
                        "Version v{latest} is available (you have v{current}).\nOpen the download page?"),
     "error_occurred": ("發生錯誤：{error}", "An error occurred: {error}"),
@@ -678,6 +739,33 @@ up more than usual, then decide.
 
 # 印尼文（Bahasa Indonesia）。沒有翻譯到的項目會用英文。
 STRINGS_ID = {
+    "tab_settings": "Pengaturan",
+    "settings_general": "Umum",
+    "settings_startup": "Saat dibuka",
+    "settings_maintenance": "Data & perawatan",
+    "settings_language": "Bahasa:",
+    "ui_choice_label": "Antarmuka:",
+    "ui_new": "Antarmuka baru",
+    "ui_classic": "Antarmuka klasik",
+    "ui_restart_note": "Mulai ulang aplikasi untuk menerapkan perubahan antarmuka.",
+    "ui_try_new": "Coba antarmuka baru (berlaku setelah restart)",
+    "show_tutorial": "Tampilkan tutorial lagi",
+    "onb_step": "Langkah {n} dari {total}",
+    "onb_next": "Lanjut",
+    "onb_back": "Kembali",
+    "onb_skip": "Lewati",
+    "onb_finish": "Mulai",
+    "onb_title_1": "Selamat datang di BadgeIdler-Extra",
+    "onb_body_1": "Aplikasi ini menjalankan game tiruan di PC kamu sehingga Discord mengira kamu sedang memainkannya. Itu menaikkan progres badge jam bermain, jumlah game, dan streaming.\n\nAplikasi ini tidak membutuhkan token Discord dan tidak menyentuh akun Discord kamu.",
+    "onb_risk": "Saya mengerti bahwa memalsukan aktivitas game bisa melanggar Ketentuan Layanan Discord, dan saya memakai aplikasi ini dengan risiko sendiri.",
+    "onb_title_2": "Cara kerjanya",
+    "onb_point_1": "Biarkan aplikasi desktop Discord tetap terbuka dan login. Waktu tidak dihitung saat Discord tertutup.",
+    "onb_point_2": "Pilih mode: jam bermain, jumlah game, atau streaming. Tiap halaman menjelaskan fungsinya.",
+    "onb_point_3": "Biarkan PC tetap menyala. Progres badge bisa butuh waktu (bahkan sehari) untuk diperbarui.",
+    "onb_title_3": "Pengaturan cepat",
+    "onb_title_4": "Semua siap!",
+    "onb_body_4": "Kamu bisa mengubah opsi ini kapan saja di halaman Pengaturan, dan memutar ulang tutorial ini di sana.\n\nSebaiknya jalankan pemeriksaan cepat dulu untuk memastikan semuanya normal.",
+    "onb_run_check": "Jalankan pemeriksaan cepat",
     "app_name": "BadgeIdler-Extra",
     "sep": ", ",
     "dur_hm": "{h} jam {m} mnt",
@@ -3692,6 +3780,8 @@ class App:
         self.translate(ttk.Button(row, command=self.open_data_dir), "open_folder").pack(side="left")
         self.translate(ttk.Button(row, command=self.clear_bad), "clear_bad").pack(side="left", padx=(8, 0))
         self.translate(ttk.Button(row, command=self.delete_fake_files), "delete_files").pack(side="left", padx=(8, 0))
+        if ctk is not None:
+            self.translate(ttk.Button(row, command=self.use_new_ui), "ui_try_new").pack(side="left", padx=(8, 0))
 
         box = ttk.Frame(tab, style="Field.TFrame")
         box.pack(fill="both", expand=True)
@@ -4367,6 +4457,12 @@ class App:
             self.var_auto_start.set(True)
             self._save_settings()
 
+    def use_new_ui(self) -> None:
+        """下次啟動時改用新介面。"""
+        self.state.settings["ui"] = "new"
+        self.state.save()
+        messagebox.showinfo(t("app_name"), t("ui_restart_note"))
+
     def open_data_dir(self) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         if hasattr(os, "startfile"):
@@ -4422,6 +4518,1083 @@ class App:
 # 程式進入點
 # ============================================================================
 
+# ======================================================================
+# 新介面（CustomTkinter）
+# ======================================================================
+if ctk is not None:
+    # ---------------------------------------------------------------------------
+    # 新介面（1.9）：CustomTkinter 側邊欄＋頁面。
+    # 沒有安裝 customtkinter 的話，這一整段都不會載入，程式照舊使用舊介面。
+    # 邏輯（掛機、設定、更新檢查…）全部沿用 App；這裡只換「畫面」。
+    # ---------------------------------------------------------------------------
+    _V2_FAMILY = "Segoe UI"
+    _V2_FONTS = {}
+
+
+    def v2_font(size: int = 13, bold: bool = False):
+        """CTk 元件用的字型（大小是像素，CTk 會自己跟著螢幕縮放）。"""
+        key = (size, bool(bold))
+        font = _V2_FONTS.get(key)
+        if font is None:
+            font = _V2_FONTS[key] = ctk.CTkFont(family=_V2_FAMILY, size=size, weight="bold" if bold else "normal")
+        return font
+
+
+    def v2_bg(widget) -> str:
+        """元件所在位置的底色（tk.Label 這類不會自動透明的元件要自己配色）。"""
+        while widget is not None:
+            color = getattr(widget, "_v2_bg", None)
+            if color:
+                return color
+            widget = getattr(widget, "master", None)
+        return COLORS["panel"]
+
+
+    def v2_frame(master, **kw):
+        """透明的容器，會記住底色讓裡面的文字配對。"""
+        frame = ctk.CTkFrame(master, fg_color="transparent", **kw)
+        frame._v2_bg = v2_bg(master)
+        return frame
+
+
+    def v2_card(master, **kw):
+        """圓角卡片。"""
+        frame = ctk.CTkFrame(master, corner_radius=14, fg_color=COLORS["card"], **kw)
+        frame._v2_bg = COLORS["card"]
+        return frame
+
+
+    def v2_button_colors(kind: str):
+        c = COLORS
+        return {"normal": (c["button"], c["button_hover"]), "accent": (c["accent"], c["accent_hover"]),
+                "danger": (c["danger"], c["danger_hover"]), "ghost": ("transparent", c["hover"]),
+                "disabled": (c["disabled"], c["disabled"])}[kind]
+
+
+    def v2_kind_from_style(style: str) -> str:
+        """舊介面的 ttk 樣式名稱 → 新介面的按鈕種類。"""
+        style = str(style)
+        return "accent" if "Accent" in style else "danger" if "Danger" in style else "normal"
+
+
+    class V2Button(ctk.CTkButton):
+        """CTkButton，另外看得懂舊介面的 style="Accent.TButton" 這種設定，文字改了寬度會自動跟著調整。"""
+
+        def __init__(self, master, text: str = "", command=None, kind: str = "normal", small: bool = False,
+                     width=None, height=None, state: str = "normal", anchor: str = "center", autosize: bool = True,
+                     **kw):
+            self._v2_kind = kind
+            self._v2_enabled = state != "disabled"
+            self._v2_small = small
+            self._v2_autosize = autosize and width is None
+            self._v2_min_width = 84 if small else 112
+            self._v2_applied = {}
+            fg, hover = v2_button_colors(kind if self._v2_enabled else "disabled")
+            ghost = kind == "ghost"
+            super().__init__(master, text=text, command=command, width=width or self._fit_width(text),
+                             height=height or (32 if small else 40), corner_radius=8, fg_color=fg, hover_color=hover,
+                             text_color=COLORS["text"] if ghost else "#FFFFFF",
+                             text_color_disabled=COLORS["disabled_text"], font=v2_font(12 if small else 13, True),
+                             anchor=anchor, state=state, **kw)
+            self._v2_applied = {"text": text, "kind": self._v2_kind, "enabled": self._v2_enabled}
+
+        def _fit_width(self, text: str) -> int:
+            size = 12 if self._v2_small else 13
+            try:
+                measure = tkfont.Font(family=_V2_FAMILY, size=-size, weight="bold").measure(text or " ")
+            except Exception:
+                measure = len(text or "") * 8
+            return max(self._v2_min_width, int(measure) + 36)
+
+        def configure(self, require_redraw=False, **kw):
+            style = kw.pop("style", None)
+            if style is not None:
+                self._v2_kind = v2_kind_from_style(style)
+            if "state" in kw:
+                self._v2_enabled = kw["state"] != "disabled"
+            text = kw.get("text", self._v2_applied.get("text"))
+            look = (self._v2_kind, self._v2_enabled)
+            if look != (self._v2_applied.get("kind"), self._v2_applied.get("enabled")):
+                fg, hover = v2_button_colors(self._v2_kind if self._v2_enabled else "disabled")
+                kw["fg_color"], kw["hover_color"] = fg, hover
+            if "text" in kw and kw["text"] == self._v2_applied.get("text"):
+                kw.pop("text")
+            elif "text" in kw and self._v2_autosize:
+                kw["width"] = self._fit_width(kw["text"])
+            if "state" in kw and kw["state"] == self._v2_applied.get("state_value"):
+                kw.pop("state")
+            if not kw:
+                return None
+            if "state" in kw:
+                self._v2_applied["state_value"] = kw["state"]
+            self._v2_applied.update(text=text, kind=self._v2_kind, enabled=self._v2_enabled)
+            return super().configure(require_redraw=require_redraw, **kw)
+
+
+    class V2Label(tk.Label):
+        """文字標籤（用原生 tk.Label，換行和對齊最可靠）。看得懂舊介面的 foreground=""。"""
+
+        def __init__(self, master, text: str = "", muted: bool = False, bold: bool = False, size=None, wrap: int = 0,
+                     auto_wrap: bool = False, justify: str = "left", anchor: str = "w", bg=None, fg=None, font=None,
+                     **kw):
+            self._default_fg = fg or (COLORS["muted"] if muted else COLORS["text"])
+            self._shown_text = text
+            super().__init__(master, text=text, background=bg or v2_bg(master), foreground=self._default_fg,
+                             font=font or _v2_tk_font(size, bold), wraplength=wrap, justify=justify, anchor=anchor,
+                             borderwidth=0, highlightthickness=0, padx=0, pady=0, **kw)
+            if auto_wrap:
+                self._wrap_pad = max(0, int(auto_wrap if auto_wrap is not True else 0))
+                master.bind("<Configure>", self._follow_width, "+")
+
+        def _follow_width(self, event=None) -> None:
+            width = int(getattr(event, "width", 0) or 0) - self._wrap_pad - 8
+            if width > 120 and abs(width - int(self.cget("wraplength") or 0)) > 3:
+                super().configure(wraplength=width)
+
+        def configure(self, cnf=None, **kw):
+            kw.pop("style", None)
+            if "foreground" in kw and not kw["foreground"]:
+                kw["foreground"] = self._default_fg
+            if "text" in kw:
+                if kw["text"] == self._shown_text:
+                    kw.pop("text")
+                else:
+                    self._shown_text = kw["text"]
+            if not kw and cnf is None:
+                return None
+            return super().configure(cnf, **kw) if cnf is not None else super().configure(**kw)
+
+        config = configure
+
+
+    _V2_TK_FONTS = {}
+
+
+    def _v2_tk_font(size=None, bold=False):
+        """原生 tk 元件的字型（單位是點，跟著系統縮放）。"""
+        key = (size, bool(bold))
+        font = _V2_TK_FONTS.get(key)
+        if font is None:
+            font = tkfont.nametofont("TkDefaultFont").copy()
+            font.configure(size=size or 10, weight="bold" if bold else "normal")
+            font = _V2_TK_FONTS[key] = font
+        return font
+
+
+    class V2Combo(ctk.CTkOptionMenu):
+        """下拉選單。跟舊的 ttk.Combobox 一樣有 current()，所以原本的程式不用改。"""
+
+        def __init__(self, master, values, command=None, width: int = 160, **kw):
+            self._v2_values = [str(v) for v in values]
+            self._v2_on_change = command
+            c = COLORS
+            super().__init__(master, values=self._v2_values, command=self._picked, width=width, height=34, corner_radius=8,
+                             fg_color=c["field"], button_color=c["button"], button_hover_color=c["button_hover"],
+                             text_color=c["bright"], dropdown_fg_color=c["card"], dropdown_hover_color=c["hover"],
+                             dropdown_text_color=c["text"], font=v2_font(13), dropdown_font=v2_font(13),
+                             dynamic_resizing=False, anchor="w", **kw)
+
+        def _picked(self, value) -> None:
+            if self._v2_on_change is not None:
+                self._v2_on_change(value)
+
+        def current(self, index=None):
+            if index is None:
+                value = self.get()
+                return self._v2_values.index(value) if value in self._v2_values else -1
+            if 0 <= index < len(self._v2_values):
+                self.set(self._v2_values[index])
+            return None
+
+        def configure(self, require_redraw=False, **kw):
+            if "values" in kw:
+                self._v2_values = [str(v) for v in kw["values"]]
+                kw["values"] = self._v2_values
+            return super().configure(require_redraw=require_redraw, **kw)
+
+
+    class V2Progress(ctk.CTkProgressBar):
+        """進度條。跟舊的 ttk.Progressbar 一樣吃 maximum= 和 value=。"""
+
+        def __init__(self, master, **kw):
+            c = COLORS
+            super().__init__(master, height=10, corner_radius=5, fg_color=c["field"], progress_color=c["accent"], **kw)
+            self._v2_max, self._v2_value, self._v2_shown = 1.0, 0.0, None
+            self.set(0)
+
+        def configure(self, require_redraw=False, **kw):
+            if "maximum" in kw:
+                self._v2_max = max(1.0, float(kw.pop("maximum")))
+            if "value" in kw:
+                self._v2_value = float(kw.pop("value"))
+            fraction = min(1.0, max(0.0, self._v2_value / self._v2_max))
+            if fraction != self._v2_shown:
+                self._v2_shown = fraction
+                self.set(fraction)
+            if kw:
+                return super().configure(require_redraw=require_redraw, **kw)
+            return None
+
+
+    class V2Stepper(ctk.CTkFrame):
+        """數字輸入框＋減號／加號按鈕（取代 ttk.Spinbox）。綁在 tk 變數上。"""
+
+        def __init__(self, master, variable, low, high, step=1, width: int = 150, is_float: bool = False):
+            super().__init__(master, fg_color="transparent", width=width, height=34)
+            self._v2_bg = v2_bg(master)
+            self._var, self._low, self._high, self._step, self._float = variable, low, high, step, is_float
+            c = COLORS
+            self.minus = V2Button(self, text="\u2212", command=lambda: self._bump(-1), small=True, width=34, height=34,
+                                  autosize=False)
+            self.entry = ctk.CTkEntry(self, textvariable=variable, width=max(48, width - 84), height=34, corner_radius=8,
+                                      border_width=1, fg_color=c["field"], border_color=c["line"], text_color=c["bright"],
+                                      font=v2_font(13), justify="center")
+            self.plus = V2Button(self, text="+", command=lambda: self._bump(1), small=True, width=34, height=34,
+                                 autosize=False)
+            self.minus.pack(side="left")
+            self.entry.pack(side="left", padx=5)
+            self.plus.pack(side="left")
+
+        def _bump(self, direction: int) -> None:
+            try:
+                value = float(self._var.get())
+            except (tk.TclError, ValueError):
+                value = float(self._low)
+            value = min(self._high, max(self._low, value + direction * self._step))
+            self._var.set(round(value, 2) if self._float else int(round(value)))
+
+        def bind_entry(self, sequence, func) -> None:
+            self.entry.bind(sequence, func)
+
+
+    class GamePickerV2(ctk.CTkFrame):
+        """新介面的遊戲挑選器：搜尋框＋範圍選單＋清單。邏輯沿用舊的 GamePicker。"""
+        MAX_SHOW = GamePicker.MAX_SHOW
+
+        def __init__(self, master, app, height: int = 7, mode_key=None):
+            super().__init__(master, fg_color="transparent")
+            self._v2_bg = v2_bg(master)
+            c = COLORS
+            self.app = app
+            self.mode_key = mode_key
+            self.shown = []
+            self.search_var = tk.StringVar()
+            self._search_job = None
+            self.search_var.trace_add("write", lambda *args: self._schedule_refresh())
+
+            row = v2_frame(self)
+            row.pack(fill="x")
+            row.columnconfigure(0, weight=1)
+            search_box = v2_frame(row)
+            search_box.grid(row=0, column=0, sticky="ew")
+            filter_box = v2_frame(row)
+            filter_box.grid(row=0, column=1, sticky="e")
+            self._row, self._search_box, self._filter_box, self._narrow = row, search_box, filter_box, False
+            row.bind("<Configure>", self._relayout_row)
+            app.translate(V2Label(search_box, muted=True), "search_label").pack(side="left")
+            self.entry = ctk.CTkEntry(search_box, textvariable=self.search_var, height=34, corner_radius=8, border_width=1,
+                                      fg_color=c["field"], border_color=c["line"], text_color=c["bright"],
+                                      font=v2_font(13))
+            self.entry.pack(side="left", fill="x", expand=True, padx=(8, 4))
+            V2Button(search_box, text="\u2715", command=self._clear_search, small=True, width=34, height=34,
+                     autosize=False).pack(side="left", padx=(0, 12))
+            self.entry.bind("<Return>", self._on_enter)
+            self.entry.bind("<Escape>", lambda event: self._clear_search())
+            self.entry.bind("<Down>", self._focus_list)
+            app.translate(V2Label(filter_box, muted=True), "filter_label").pack(side="left", padx=(0, 6))
+            self.cmb_filter = V2Combo(filter_box, self._filter_labels(), width=156,
+                                      command=lambda value: self._on_filter_changed())
+            self.cmb_filter.pack(side="left", padx=(0, 8))
+            app.translate(V2Button(filter_box, command=self.pick_random, small=True), "random_pick").pack(side="left")
+
+            self.hint = V2Label(self, text=t("list_loading"), muted=True, size=9)
+            self.hint.pack(side="bottom", anchor="w", pady=(6, 0))
+            box = ctk.CTkFrame(self, fg_color=c["field"], corner_radius=10)
+            box._v2_bg = c["field"]
+            box.pack(fill="both", expand=True, pady=(8, 0))
+            self.listbox = tk.Listbox(box, height=height, exportselection=False, activestyle="none",
+                                      font=app.font_normal, **app._text_colors(c["field"]))
+            bar = ctk.CTkScrollbar(box, command=self.listbox.yview, fg_color=c["field"], button_color=c["button"],
+                                   button_hover_color=c["button_hover"])
+            self.listbox.configure(yscrollcommand=bar.set)
+            self.listbox.pack(side="left", fill="both", expand=True, padx=(12, 0), pady=10)
+            bar.pack(side="right", fill="y", padx=3, pady=8)
+            self.listbox.bind("<<ListboxSelect>>", lambda event: self.update_hint())
+
+            saved = app.state.settings.get(mode_key, "all") if mode_key else "all"
+            if saved == "new" and not app.state.new_games:
+                saved = "all"
+                app.state.settings[mode_key] = saved
+            self.cmb_filter.current(PICK_MODES.index(saved) if saved in PICK_MODES else 0)
+
+
+    # 邏輯跟舊的 GamePicker 一模一樣，直接借用（它們只靠 self.entry、self.listbox、self.cmb_filter 這些名字）
+    for _name in ("_filter_labels", "mode", "set_mode", "update_texts", "_on_filter_changed", "_keep", "_relayout_row",
+                  "_schedule_refresh", "_run_scheduled_refresh", "_clear_search", "_on_enter", "_focus_list", "refresh",
+                  "update_hint", "selected", "select_game", "_selected_now", "refresh_keep", "pick_random"):
+        setattr(GamePickerV2, _name, GamePicker.__dict__[_name])
+
+
+    class V2Navigator:
+        """相容舊介面的 notebook：select(頁面) 切換頁面，select() 回傳目前頁面。"""
+
+        def __init__(self, app):
+            self.app = app
+            self.pages = {}
+            self.current = None
+
+        def add(self, key: str, page) -> None:
+            self.pages[key] = page
+            page.grid(row=0, column=0, sticky="nsew")
+            page.grid_remove()
+
+        def key_of(self, page):
+            if isinstance(page, str) and page in self.pages:
+                return page
+            for key, candidate in self.pages.items():
+                if candidate is page:
+                    return key
+            return None
+
+        def select(self, page=None):
+            if page is None:
+                return str(self.pages.get(self.current, ""))
+            key = self.key_of(page)
+            if key is not None:
+                self.show(key)
+            return None
+
+        def show(self, key: str) -> None:
+            if key not in self.pages or key == self.current:
+                return
+            if self.current in self.pages:
+                self.pages[self.current].grid_remove()
+            self.current = key
+            self.pages[key].grid()
+            self.app._on_page_shown(key)
+
+
+    NAV_ITEMS = (       # (頁面代號, 名稱的字串代號, 圖示符號)
+        ("hours", "tab_hours", "\u231b"),
+        ("variety", "tab_variety", "\u25a6"),
+        ("stream", "tab_stream", "\u25c9"),
+        ("history", "tab_history", "\u21ba"),
+        ("settings", "tab_settings", "\u2699"),
+        ("help", "tab_help", "\u2139"),
+        ("credits", "tab_credits", "\u2665"),
+    )
+
+
+    class AppV2(App):
+        """新介面：左邊側邊欄切換頁面、上面是狀態卡片、下面是可以收合的紀錄。邏輯全部沿用 App。"""
+        SIDEBAR_WIDTH = 232
+        LOG_SHORT_BELOW = 800        # 視窗高度（縮放前的像素）低於這個值，紀錄縮成 3 行
+        LOG_HIDE_BELOW = 740         # 低於這個值，紀錄先收起來（可以自己按 ▸ 打開）
+
+        def __init__(self, root, autostart: bool = False):
+            self._onboarding = None
+            super().__init__(root, autostart)
+            self.root.after(700, self._maybe_show_onboarding)
+
+        # ------------------------------------------------------------------ 外觀
+        def _setup_fonts(self) -> None:
+            super()._setup_fonts()
+            global _V2_FAMILY
+            try:
+                _V2_FAMILY = self.font_normal.actual("family") or _V2_FAMILY
+            except Exception:
+                pass
+
+        def _setup_theme(self) -> None:
+            c = COLORS
+            ctk.set_appearance_mode("dark")
+            self.root.configure(fg_color=c["root"])
+            style = ttk.Style(self.root)
+            try:
+                style.theme_use("clam")
+            except tk.TclError:
+                pass
+            style.configure("Treeview", background=c["field"], fieldbackground=c["field"], foreground=c["text"],
+                            bordercolor=c["field"], lightcolor=c["field"], darkcolor=c["field"], borderwidth=0,
+                            rowheight=max(26, round(28 * self.ui_scale)), font=self.font_normal)
+            style.map("Treeview", background=[("selected", c["accent"])], foreground=[("selected", "#FFFFFF")])
+            style.configure("Treeview.Heading", background=c["card"], foreground=c["muted"], relief="flat",
+                            borderwidth=0, padding=(8, 6), font=self.font_small_bold)
+            style.map("Treeview.Heading", background=[("active", c["hover"])])
+
+        def _make_icons(self) -> None:
+            super()._make_icons()
+            try:      # CTk 會在 200 毫秒後換上它自己的圖示，除非用 iconbitmap 指定了圖示
+                path = DATA_DIR / "app.ico"
+                DATA_DIR.mkdir(parents=True, exist_ok=True)
+                if not path.is_file():
+                    path.write_bytes(make_icon_ico())
+                self.root.iconbitmap(str(path))
+            except Exception:
+                write_log_file("[ERROR] " + traceback.format_exc())
+
+        # ------------------------------------------------------------------ 版面
+        def _build_ui(self) -> None:
+            root = self.root
+            try:
+                scale = max(1.0, float(root.tk.call("tk", "scaling")) / (96 / 72))
+            except (tk.TclError, ValueError, TypeError):
+                scale = 1.0
+            self.ui_scale = scale
+            self.wrap = 620
+            width = min(1180, int(root.winfo_screenwidth() / scale) - 40)       # CTk 的尺寸是縮放前的數字
+            height = min(780, int(root.winfo_screenheight() / scale) - 80)
+            root.geometry(f"{width}x{height}")
+            root.minsize(min(960, width), min(600, height))
+            self._setup_fonts()
+            self._setup_theme()
+            self._make_icons()
+            self._layout_job = None
+            self._log_open, self._log_manual, self._log_lines = True, None, 5
+
+            root.grid_columnconfigure(1, weight=1)
+            root.grid_rowconfigure(0, weight=1)
+            self.notebook = V2Navigator(self)
+            self._build_sidebar()
+            main = ctk.CTkFrame(root, corner_radius=0, fg_color=COLORS["panel"])
+            main._v2_bg = COLORS["panel"]
+            main.grid(row=0, column=1, sticky="nsew")
+            main.grid_columnconfigure(0, weight=1)
+            main.grid_rowconfigure(1, weight=1)
+            self._build_status_card(main)
+            host = v2_frame(main)
+            host.grid(row=1, column=0, sticky="nsew", padx=20, pady=(14, 0))
+            host.grid_columnconfigure(0, weight=1)
+            host.grid_rowconfigure(0, weight=1)
+            self.pages_host = host
+            self._build_log_panel(main)
+            for build in (self._build_hours_page, self._build_variety_page, self._build_stream_page,
+                          self._build_history_page, self._build_settings_page, self._build_help_page,
+                          self._build_credits_page):
+                build()
+            self.notebook.show("hours")
+            root.bind("<Configure>", self._on_root_configure)
+            root.after(200, self._apply_height_layout)
+
+        def _build_sidebar(self) -> None:
+            c = COLORS
+            side = ctk.CTkFrame(self.root, width=self.SIDEBAR_WIDTH, corner_radius=0, fg_color=c["root"])
+            side._v2_bg = c["root"]
+            side.grid(row=0, column=0, sticky="ns")
+            side.pack_propagate(False)
+
+            brand = v2_frame(side)
+            brand.pack(fill="x", padx=18, pady=(22, 4))
+            if self.icon_small is not None:
+                tk.Label(brand, image=self.icon_small, background=c["root"], borderwidth=0).pack(side="left", padx=(0, 10))
+            self.translate(V2Label(brand, bold=True, size=12, fg=c["bright"]), "app_name").pack(side="left")
+            chips = v2_frame(side)
+            chips.pack(fill="x", padx=18, pady=(4, 18))
+            V2Label(chips, text=f" v{VERSION} ", size=8, bold=True, fg="#FFFFFF", bg=c["accent"]).pack(side="left")
+            self.lbl_update_chip = V2Label(chips, text="", size=8, bold=True, fg="#FFFFFF", bg=c["accent"], cursor="hand2")
+            self.lbl_update_chip.bind("<Button-1>", lambda event: self.open_update_page())      # 有新版本時才會顯示
+
+            self._nav_buttons = {}
+            for key, text_key, glyph in NAV_ITEMS:
+                if key == "settings":
+                    ctk.CTkFrame(side, height=1, corner_radius=0, fg_color=c["line"]).pack(fill="x", padx=18, pady=10)
+                button = ctk.CTkButton(side, text="", anchor="w", height=42, corner_radius=10, fg_color="transparent",
+                                       hover_color=c["card"], text_color=c["muted"], font=v2_font(14, True),
+                                       command=lambda page=key: self.notebook.show(page))
+                button.pack(fill="x", padx=12, pady=2)
+                self._nav_buttons[key] = button
+                self._language_updaters.append(
+                    lambda b=button, g=glyph, k=text_key: b.configure(text=f"  {g}   {t(k)}"))
+            v2_frame(side).pack(fill="both", expand=True)
+            self.translate(V2Button(side, kind="ghost", small=True, anchor="w", width=self.SIDEBAR_WIDTH - 24,
+                                    autosize=False, command=lambda: open_url(DISCORD_INVITE_URL)),
+                           "btn_discord_server").pack(padx=12, pady=(0, 16))
+
+        def _on_page_shown(self, key: str) -> None:
+            c = COLORS
+            for page, button in self._nav_buttons.items():
+                active = page == key
+                button.configure(fg_color=c["card"] if active else "transparent",
+                                 text_color=c["bright"] if active else c["muted"])
+            if key == "history":
+                self._refresh_history()
+
+        def _build_status_card(self, main) -> None:
+            c = COLORS
+            card = v2_card(main)
+            card.grid(row=0, column=0, sticky="ew", padx=20, pady=(18, 0))
+            card.grid_columnconfigure(0, weight=1)
+            self.lbl_status = V2Label(card, bold=True, size=11, fg=c["bright"], wrap=620)
+            self.lbl_status.grid(row=0, column=0, sticky="w", padx=18, pady=(14, 0))
+            self.lbl_total = V2Label(card, muted=True, size=9, wrap=620)
+            self.lbl_total.grid(row=1, column=0, sticky="w", padx=18, pady=(2, 0))
+            self.btn_stop_all = self.translate(V2Button(card, command=self.stop_all, kind="danger", state="disabled"),
+                                               "stop_all")
+            self.btn_stop_all.grid(row=0, column=1, rowspan=2, sticky="e", padx=18, pady=(14, 0))
+            ctk.CTkFrame(card, height=1, corner_radius=0, fg_color=c["line"]).grid(row=2, column=0, columnspan=2, sticky="ew",
+                                                                   padx=18, pady=10)
+            chips = v2_frame(card)
+            chips.grid(row=3, column=0, columnspan=2, sticky="ew", padx=18)
+            self.lbl_discord = V2Label(chips)
+            self.lbl_discord.pack(side="left")
+            self.btn_discord = self.translate(V2Button(chips, command=self.open_discord, small=True), "open_discord")
+            self.btn_discord.pack(side="left", padx=(10, 0))
+            self.lbl_runner = V2Label(chips)
+            self.lbl_runner.pack(side="left", padx=(28, 0))
+            chips = v2_frame(card)
+            chips.grid(row=4, column=0, columnspan=2, sticky="ew", padx=18, pady=(8, 14))
+            self.lbl_library = V2Label(chips, muted=True)
+            self.lbl_library.pack(side="left")
+            self.btn_reload = self.translate(V2Button(chips, command=self.reload_library, small=True, state="disabled"),
+                                             "reload_list")
+            self.btn_reload.pack(side="right")
+
+        def _build_log_panel(self, main) -> None:
+            c = COLORS
+            box = v2_frame(main)
+            box.grid(row=2, column=0, sticky="ew", padx=20, pady=(8, 14))
+            head = v2_frame(box)
+            head.pack(fill="x")
+            self.translate(V2Label(head, muted=True, bold=True, size=9), "log_title").pack(side="left")
+            self._log_toggle = V2Button(head, text="\u25be", kind="ghost", small=True, width=30, height=24,
+                                        autosize=False, command=self._toggle_log)
+            self._log_toggle.pack(side="right")
+            self._log_box = v2_card(box)
+            self._log_box.pack(fill="x", pady=(4, 0))
+            self.txt_log = tk.Text(self._log_box, height=5, wrap="word", state="disabled", font=self.font_small,
+                                   padx=12, pady=8, **self._text_colors(c["card"]))
+            bar = ctk.CTkScrollbar(self._log_box, command=self.txt_log.yview, fg_color=c["card"],
+                                   button_color=c["button"], button_hover_color=c["button_hover"])
+            self.txt_log.configure(yscrollcommand=bar.set)
+            self.txt_log.pack(side="left", fill="both", expand=True, padx=(6, 0), pady=6)
+            bar.pack(side="right", fill="y", padx=3, pady=6)
+
+        def _set_log_open(self, want: bool) -> None:
+            if want == self._log_open:
+                return
+            self._log_open = want
+            if want:
+                self._log_box.pack(fill="x", pady=(4, 0))
+            else:
+                self._log_box.pack_forget()
+            self._log_toggle.configure(text="\u25be" if want else "\u25b8")
+
+        def _toggle_log(self) -> None:
+            self._log_manual = not self._log_open
+            self._set_log_open(self._log_manual)
+
+        def _apply_height_layout(self) -> None:
+            """視窗矮的時候，紀錄先縮小、再收起來（除非你自己按過 ▾／▸），把空間留給頁面。"""
+            self._layout_job = None
+            height = self.root.winfo_height() / max(self.ui_scale, 1.0)
+            lines = 5 if height >= self.LOG_SHORT_BELOW else 3
+            if lines != self._log_lines:
+                self._log_lines = lines
+                self.txt_log.configure(height=lines)
+            if self._log_manual is None:
+                self._set_log_open(height >= self.LOG_HIDE_BELOW)
+
+        # ------------------------------------------------------------------ 小零件
+        def _new_page(self, key: str):
+            page = v2_frame(self.pages_host)
+            self.notebook.add(key, page)
+            return page
+
+        def _scroll_page(self, page):
+            c = COLORS
+            body = ctk.CTkScrollableFrame(page, fg_color="transparent", scrollbar_button_color=c["button"],
+                                          scrollbar_button_hover_color=c["button_hover"])
+            body._v2_bg = c["panel"]
+            body.pack(fill="both", expand=True)
+            return body
+
+        def _side_panel(self, page, width: int = 336):
+            c = COLORS
+            panel = ctk.CTkScrollableFrame(page, width=width, fg_color="transparent",
+                                           scrollbar_button_color=c["button"], scrollbar_button_hover_color=c["button_hover"])
+            panel._v2_bg = c["panel"]
+            return panel
+
+        def _page_header(self, parent, title_key: str, subtitle_key=None):
+            box = v2_frame(parent)
+            self.translate(V2Label(box, bold=True, size=16, fg=COLORS["bright"]), title_key).pack(anchor="w")
+            if subtitle_key:
+                self.translate(V2Label(box, muted=True, wrap=700, auto_wrap=True), subtitle_key).pack(
+                    anchor="w", fill="x", pady=(4, 0))
+            return box
+
+        def _section(self, parent, title_key=None):
+            """卡片＋內部留白，回傳可以放東西的內層容器。"""
+            card = v2_card(parent)
+            card.pack(fill="x", pady=(0, 14))
+            inner = v2_frame(card)
+            inner.pack(fill="x", padx=18, pady=16)
+            if title_key:
+                self.translate(V2Label(inner, bold=True, size=11, fg=COLORS["bright"]), title_key).pack(
+                    anchor="w", pady=(0, 6))
+            return inner
+
+        def _row_label(self, parent, key: str, wrap: int = 290):
+            label = self.translate(V2Label(parent, wrap=wrap), key)
+            label.pack(anchor="w", pady=(10, 4))
+            return label
+
+        def _switch(self, parent, key: str, variable, command=None):
+            c = COLORS
+            switch = ctk.CTkSwitch(parent, text="", variable=variable, command=command, onvalue=True, offvalue=False,
+                                   progress_color=c["accent"], button_color="#FFFFFF", button_hover_color="#E3E5E8",
+                                   fg_color=c["button"], text_color=c["text"], font=v2_font(13))
+            return self.translate(switch, key)
+
+        def _entry(self, parent, variable, **kw):
+            c = COLORS
+            return ctk.CTkEntry(parent, textvariable=variable, height=34, corner_radius=8, border_width=1,
+                                fg_color=c["field"], border_color=c["line"], text_color=c["bright"], font=v2_font(13), **kw)
+
+        # ------------------------------------------------------------------ 頁面
+        def _build_hours_page(self) -> None:
+            page = self._new_page("hours")
+            self.tab_hours = page
+            page.grid_columnconfigure(0, weight=1)
+            page.grid_rowconfigure(1, weight=1)
+            self._page_header(page, "tab_hours", "hours_intro").grid(row=0, column=0, columnspan=2, sticky="ew",
+                                                                     pady=(0, 12))
+            left = v2_card(page)
+            left.grid(row=1, column=0, sticky="nsew", padx=(0, 14))
+            self.picker_hours = GamePickerV2(left, self, height=6, mode_key="hours_pick")
+            self.picker_hours.pack(fill="both", expand=True, padx=16, pady=16)
+
+            right = self._side_panel(page)
+            right.grid(row=1, column=1, sticky="ns")
+            inner = self._section(right)
+            self._row_label(inner, "parallel_label")
+            row = v2_frame(inner)
+            row.pack(anchor="w")
+            V2Stepper(row, self.var_hours_parallel, 1, MAX_PARALLEL, width=150).pack(side="left")
+            self.translate(V2Label(row, muted=True), "games_unit").pack(side="left", padx=(10, 0))
+            self._switch(inner, "minimize_windows", self.var_minimized).pack(anchor="w", pady=(12, 0))
+            self._row_label(inner, "hours_current_label")
+            V2Stepper(inner, self.var_hours_current, 0, 1000000, width=170).pack(anchor="w")
+            self.lbl_hours_calc = V2Label(inner, muted=True, wrap=290)
+            self.lbl_hours_calc.pack(anchor="w", pady=(6, 0))
+            self._switch(inner, "auto_stop_label", self.var_auto_stop, self._apply_auto_stop).pack(anchor="w", pady=(14, 0))
+            low, high = AUTO_STOP_LIMITS
+            stepper = V2Stepper(inner, self.var_auto_stop_hours, low, high, step=0.5, width=150, is_float=True)
+            stepper.pack(anchor="w", pady=(8, 0))
+            stepper.bind_entry("<FocusOut>", self._tidy_auto_stop_text)       # 數字改了會自動套用（見 _bind_traces）
+            self.translate(V2Label(inner, muted=True, wrap=290), "auto_stop_unit").pack(anchor="w", pady=(4, 0))
+
+            inner = self._section(right)
+            self.btn_hours = V2Button(inner, command=self.toggle_hours, kind="accent", width=200, autosize=False)
+            self.btn_hours.pack(fill="x")
+            self.btn_back = self.translate(V2Button(inner, command=self.back_hours_game, state="disabled", width=200,
+                                                    autosize=False), "swap_back")
+            self.btn_back.pack(fill="x", pady=(8, 0))
+            self.btn_swap = self.translate(V2Button(inner, command=self.swap_hours_game, state="disabled", width=200,
+                                                    autosize=False), "swap_game")
+            self.btn_swap.pack(fill="x", pady=(8, 0))
+            self.lbl_hours_info = V2Label(inner, muted=True, wrap=290)
+            self.lbl_hours_info.pack(anchor="w", pady=(10, 0))
+
+        def _build_variety_page(self) -> None:
+            page = self._new_page("variety")
+            body = self._scroll_page(page)
+            self._page_header(body, "tab_variety", "variety_intro").pack(fill="x", pady=(0, 12))
+            inner = self._section(body)
+            fields = [
+                ("games_current_label", self.var_games_current, 0, 100000),
+                ("games_target_label", self.var_games_target, 1, 100000),
+                ("games_buffer_label", self.var_games_buffer, 0, 100),
+                ("minutes_label", self.var_minutes, 1, 240),
+                ("variety_parallel_label", self.var_variety_parallel, 1, MAX_PARALLEL),
+            ]
+            for key, var, low, high in fields:
+                row = v2_frame(inner)
+                row.pack(fill="x", pady=5)
+                V2Stepper(row, var, low, high, width=150).pack(side="right")
+                self.translate(V2Label(row, wrap=420), key).pack(side="left")
+            self.lbl_variety_plan = V2Label(inner, wrap=700, auto_wrap=True)
+            self.lbl_variety_plan.pack(anchor="w", fill="x", pady=(12, 0))
+            self._switch(inner, "then_hours", self.var_then_hours).pack(anchor="w", pady=(12, 0))
+            row = v2_frame(inner)
+            row.pack(anchor="w", pady=(16, 0))
+            self.btn_variety = V2Button(row, command=self.toggle_variety, kind="accent")
+            self.btn_variety.pack(side="left")
+            self.translate(V2Button(row, command=self.clear_played), "clear_played").pack(side="left", padx=(8, 0))
+
+            inner = self._section(body)
+            self.progress = V2Progress(inner)
+            self.progress.pack(fill="x")
+            self.lbl_variety_info = V2Label(inner, wrap=700, auto_wrap=True)
+            self.lbl_variety_info.pack(anchor="w", fill="x", pady=(12, 0))
+            self.lbl_played = V2Label(inner, muted=True)
+            self.lbl_played.pack(anchor="w", pady=(6, 0))
+
+        def _build_stream_page(self) -> None:
+            page = self._new_page("stream")
+            page.grid_columnconfigure(0, weight=1)
+            page.grid_rowconfigure(1, weight=1)
+            self._page_header(page, "tab_stream").grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 12))
+            left = v2_card(page)
+            left.grid(row=1, column=0, sticky="nsew", padx=(0, 14))
+            self.picker_stream = GamePickerV2(left, self, height=6, mode_key="stream_pick")
+            self.picker_stream.pack(fill="both", expand=True, padx=16, pady=16)
+
+            right = self._side_panel(page)
+            right.grid(row=1, column=1, sticky="ns")
+            inner = self._section(right)
+            self.translate(V2Label(inner, muted=True, wrap=290), "stream_intro").pack(anchor="w")
+            inner = self._section(right)
+            self._row_label(inner, "stream_current_label")
+            V2Stepper(inner, self.var_stream_current, 0, 1000000, width=170).pack(anchor="w")
+            self.lbl_stream_calc = V2Label(inner, muted=True, wrap=290)
+            self.lbl_stream_calc.pack(anchor="w", pady=(6, 0))
+            self.btn_stream_open = self.translate(V2Button(inner, command=self.open_stream, kind="accent", width=200,
+                                                           autosize=False), "open_stream")
+            self.btn_stream_open.pack(fill="x", pady=(14, 0))
+            self.btn_stream_close = self.translate(V2Button(inner, command=self.close_stream, state="disabled",
+                                                            width=200, autosize=False), "close_stream")
+            self.btn_stream_close.pack(fill="x", pady=(8, 0))
+            self.lbl_stream_info = V2Label(inner, muted=True, wrap=290)
+            self.lbl_stream_info.pack(anchor="w", pady=(10, 0))
+
+        def _build_history_page(self) -> None:
+            c = COLORS
+            page = self._new_page("history")
+            self.tab_history = page
+            page.grid_columnconfigure(0, weight=1)
+            page.grid_rowconfigure(2, weight=1)
+            self._page_header(page, "tab_history").grid(row=0, column=0, sticky="ew", pady=(0, 12))
+            bar = v2_frame(page)
+            bar.grid(row=1, column=0, sticky="ew")
+            self.translate(V2Label(bar, muted=True), "history_search").pack(side="left")
+            self.var_history_search = tk.StringVar()
+            self._entry(bar, self.var_history_search).pack(side="left", fill="x", expand=True, padx=(8, 14))
+            self.var_history_search.trace_add("write", lambda *args: self._refresh_history())
+            self.translate(V2Label(bar, muted=True), "history_sort").pack(side="left", padx=(0, 8))
+            self.cmb_history_sort = V2Combo(bar, self._history_sort_labels(), width=170,
+                                            command=lambda value: self._refresh_history())
+            self.cmb_history_sort.current(0)
+            self.cmb_history_sort.pack(side="left")
+
+            card = v2_card(page)
+            card.grid(row=2, column=0, sticky="nsew", pady=(12, 0))
+            self.tree_history = ttk.Treeview(card, columns=("name", "last", "count", "time"), show="headings",
+                                             selectmode="browse", height=8)
+            for column, width, anchor, stretch in (("name", 280, "w", True), ("last", 140, "w", False),
+                                                   ("count", 70, "e", False), ("time", 120, "e", False)):
+                self.tree_history.column(column, width=round(width * self.ui_scale), minwidth=50, anchor=anchor,
+                                         stretch=stretch)
+            scroll = ctk.CTkScrollbar(card, command=self.tree_history.yview, fg_color=c["field"],
+                                      button_color=c["button"], button_hover_color=c["button_hover"])
+            self.tree_history.configure(yscrollcommand=scroll.set)
+            self.tree_history.pack(side="left", fill="both", expand=True, padx=(12, 0), pady=12)
+            scroll.pack(side="right", fill="y", padx=3, pady=10)
+            self.tree_history.bind("<Double-1>", lambda event: self.use_history_game())
+
+            bottom = v2_frame(page)
+            bottom.grid(row=3, column=0, sticky="ew", pady=(12, 0))
+            self.translate(V2Button(bottom, command=self.use_history_game, kind="accent"), "history_use").pack(side="left")
+            self.translate(V2Button(bottom, command=self.clear_history), "history_clear").pack(side="left", padx=(8, 0))
+            self.lbl_history_info = V2Label(bottom, muted=True, size=9)
+            self.lbl_history_info.pack(side="right")
+            self._language_updaters.append(self._update_history_texts)
+            self._update_history_texts()
+
+        def _build_settings_page(self) -> None:
+            page = self._new_page("settings")
+            self.tab_settings = page
+            body = self._scroll_page(page)
+            self._page_header(body, "tab_settings").pack(fill="x", pady=(0, 12))
+
+            inner = self._section(body, "settings_general")
+            self._row_label(inner, "settings_language")
+            self.cmb_language = V2Combo(inner, LANGUAGE_LABELS, width=260, command=lambda value: self._on_language_selected())
+            self.cmb_language.current(LANGUAGE_CHOICES.index(self.state.settings["language"]))
+            self.cmb_language.pack(anchor="w")
+            self._row_label(inner, "ui_choice_label")
+            self.cmb_ui = V2Combo(inner, self._ui_labels(), width=260, command=lambda value: self._on_ui_selected())
+            self.cmb_ui.current(1 if self.state.settings.get("ui") == "classic" else 0)
+            self.cmb_ui.pack(anchor="w")
+            self._language_updaters.append(self._update_ui_labels)
+
+            inner = self._section(body, "settings_startup")
+            self._switch(inner, "boot_start", self.var_boot, self.toggle_boot).pack(anchor="w", pady=(4, 0))
+            self._switch(inner, "auto_start", self.var_auto_start, self._save_settings).pack(anchor="w", pady=(12, 0))
+            self._switch(inner, "check_update_on_start", self.var_check_updates, self._save_settings).pack(
+                anchor="w", pady=(12, 0))
+
+            inner = self._section(body, "settings_maintenance")
+            self.btn_check = self.translate(V2Button(inner, command=self.run_self_check, kind="accent"), "check_fix")
+            self.btn_check.pack(anchor="w", pady=(4, 0))
+            for key, command in (("open_folder", self.open_data_dir), ("clear_bad", self.clear_bad),
+                                 ("delete_files", self.delete_fake_files),
+                                 ("show_tutorial", lambda: self._maybe_show_onboarding(force=True))):
+                self.translate(V2Button(inner, command=command), key).pack(anchor="w", pady=(8, 0))
+
+        def _ui_labels(self):
+            return [t("ui_new"), t("ui_classic")]
+
+        def _update_ui_labels(self) -> None:
+            index = self.cmb_ui.current()
+            self.cmb_ui.configure(values=self._ui_labels())
+            self.cmb_ui.current(index if index in (0, 1) else 0)
+
+        def _on_ui_selected(self) -> None:
+            self.state.settings["ui"] = "classic" if self.cmb_ui.current() == 1 else "new"
+            self.state.save()
+            messagebox.showinfo(t("app_name"), t("ui_restart_note"))
+
+        def _build_help_page(self) -> None:
+            c = COLORS
+            page = self._new_page("help")
+            self.tab_help = page
+            page.grid_columnconfigure(0, weight=1)
+            page.grid_rowconfigure(1, weight=1)
+            self._page_header(page, "tab_help").grid(row=0, column=0, sticky="ew", pady=(0, 12))
+            card = v2_card(page)
+            card.grid(row=1, column=0, sticky="nsew")
+            self.txt_help = tk.Text(card, wrap="word", font=self.font_normal, state="disabled", padx=18, pady=14,
+                                    spacing1=1, spacing3=1, **self._text_colors(c["card"]))
+            scroll = ctk.CTkScrollbar(card, command=self.txt_help.yview, fg_color=c["card"], button_color=c["button"],
+                                      button_hover_color=c["button_hover"])
+            self.txt_help.configure(yscrollcommand=scroll.set)
+            self.txt_help.pack(side="left", fill="both", expand=True, padx=(6, 0), pady=8)
+            scroll.pack(side="right", fill="y", padx=3, pady=8)
+
+        def _build_credits_page(self) -> None:
+            page = self._new_page("credits")
+            self.tab_credits = page
+            body = self._scroll_page(page)
+            self._page_header(body, "tab_credits").pack(fill="x", pady=(0, 12))
+            inner = self._section(body)
+            self.lbl_credits_title = V2Label(inner, bold=True, size=14, fg=COLORS["bright"])
+            self.lbl_credits_title.pack(anchor="w")
+            self.lbl_credits_about = V2Label(inner, muted=True, wrap=700, auto_wrap=True)
+            self.lbl_credits_about.pack(anchor="w", fill="x", pady=(10, 0))
+            links = v2_frame(inner)
+            links.pack(anchor="w", pady=(16, 0))
+            self.translate(V2Button(links, kind="accent", command=lambda: open_url(DISCORD_INVITE_URL)),
+                           "btn_discord_server").pack(side="left")
+            self.translate(V2Button(links, command=lambda: open_url(WEBSITE_URL)), "btn_website").pack(
+                side="left", padx=(8, 0))
+            links = v2_frame(inner)
+            links.pack(anchor="w", pady=(8, 0))
+            self.translate(V2Button(links, command=lambda: open_url(ORIGINAL_REPO_URL)), "btn_original").pack(side="left")
+            self.btn_project_page = self.translate(
+                V2Button(links, command=lambda: open_url(f"https://github.com/{GITHUB_REPO}"),
+                         state="normal" if update_source_configured() else "disabled"), "btn_project_page")
+            self.btn_project_page.pack(side="left", padx=(8, 0))
+
+            inner = self._section(body, "updates_heading")
+            row = v2_frame(inner)
+            row.pack(anchor="w", pady=(4, 0))
+            self.btn_check_update = self.translate(V2Button(row, command=lambda: self.check_updates(manual=True)),
+                                                   "btn_check_update")
+            self.btn_check_update.pack(side="left")
+            self.btn_update_download = self.translate(V2Button(row, command=self.open_update_page, state="disabled",
+                                                               kind="accent"), "btn_update_download")
+            self.btn_update_download.pack(side="left", padx=(8, 0))
+            self.lbl_update_status = V2Label(inner, muted=True, wrap=700, auto_wrap=True)
+            self.lbl_update_status.pack(anchor="w", fill="x", pady=(10, 0))
+            self._language_updaters.append(self._render_credits)
+            self._render_credits()
+
+        # ------------------------------------------------------------------ 教學
+        def _maybe_show_onboarding(self, force: bool = False) -> None:
+            """第一次開啟時顯示教學（開機自動啟動時不顯示）；force=True 是從設定頁按「重新看教學」。"""
+            if not force and (self.state.settings.get("onboarding_done") or self.autostart):
+                return
+            if self._onboarding is not None:
+                try:
+                    if self._onboarding.winfo_exists():
+                        self._onboarding.lift()
+                        return
+                except tk.TclError:
+                    pass
+            self._onboarding = V2Onboarding(self)
+
+
+    class V2Onboarding(ctk.CTkToplevel):
+        """第一次開啟時的教學：歡迎＋風險確認 → 運作方式 → 快速設定 → 完成。"""
+        STEPS = 4
+
+        def __init__(self, app):
+            super().__init__(app.root, fg_color=COLORS["panel"])
+            self._v2_bg = COLORS["panel"]
+            self.app = app
+            self.step = 0
+            self.agreed = tk.BooleanVar(value=False)
+            self.title(t("app_name"))
+            self.geometry("680x580")
+            self.resizable(False, False)
+            self.transient(app.root)
+            self.protocol("WM_DELETE_WINDOW", self._finish)
+            try:       # 不指定的話，CTk 會在 200 毫秒後換成它自己的圖示
+                icon = DATA_DIR / "app.ico"
+                if icon.is_file():
+                    self.iconbitmap(str(icon))
+            except Exception:
+                pass
+
+            self.header_host = v2_frame(self)
+            self.header_host.pack(fill="x", padx=34, pady=(26, 0))
+            self.body_host = v2_frame(self)
+            self.body_host.pack(fill="both", expand=True, padx=34, pady=(16, 8))
+            self.header = self.body = None          # 每一步都會整個換新（不去動 CTk 框架內部的元件）
+            foot = v2_frame(self)
+            foot.pack(fill="x", padx=34, pady=(0, 26))
+            self.btn_back = V2Button(foot, command=self._back)
+            self.btn_skip = V2Button(foot, kind="ghost", command=self._finish)
+            self.btn_next = V2Button(foot, kind="accent", command=self._next)
+            self.btn_next.pack(side="right")
+            self.agreed.trace_add("write", lambda *args: self._sync_buttons())
+            self._render()
+            self.after(250, self._take_focus)
+
+        def _take_focus(self) -> None:
+            try:
+                self.lift()
+                self.focus_force()
+                self.grab_set()
+            except tk.TclError:
+                pass
+
+        # ------------------------------------------------------------------ 畫面
+        def _render(self) -> None:
+            c = COLORS
+            self.title(t("app_name"))
+            for old in (self.header, self.body):
+                if old is not None:
+                    old.destroy()
+            self.header = v2_frame(self.header_host)
+            self.header.pack(fill="x")
+            self.body = v2_frame(self.body_host)
+            self.body.pack(fill="both", expand=True)
+            for index in range(self.STEPS):
+                V2Label(self.header, text="\u25cf", size=10, fg=c["accent"] if index <= self.step else c["line"]).pack(
+                    side="left", padx=(0, 6))
+            V2Label(self.header, text=t("onb_step", n=self.step + 1, total=self.STEPS), muted=True, size=9).pack(side="right")
+            V2Label(self.body, text=t(f"onb_title_{self.step + 1}"), bold=True, size=18, fg=c["bright"],
+                    wrap=600).pack(anchor="w")
+            [self._step_welcome, self._step_how, self._step_setup, self._step_ready][self.step]()
+            self._sync_buttons()
+
+        def _sync_buttons(self) -> None:
+            if not self.winfo_exists():
+                return
+            last = self.step == self.STEPS - 1
+            self.btn_back.configure(text=t("onb_back"))
+            self.btn_skip.configure(text=t("onb_skip"))
+            self.btn_next.configure(text=t("onb_finish") if last else t("onb_next"),
+                                    state="disabled" if (self.step == 0 and not self.agreed.get()) else "normal")
+            self.btn_back.pack_forget()
+            self.btn_skip.pack_forget()
+            if self.step > 0:
+                self.btn_back.pack(side="left")
+            if not last:
+                self.btn_skip.pack(side="left", padx=(8, 0))
+
+        def _step_welcome(self) -> None:
+            c = COLORS
+            V2Label(self.body, text=t("onb_body_1"), wrap=600, muted=True).pack(anchor="w", pady=(14, 0))
+            card = v2_card(self.body)
+            card.pack(fill="x", pady=(22, 0))
+            inner = v2_frame(card)
+            inner.pack(fill="x", padx=18, pady=16)
+            ctk.CTkCheckBox(inner, text=t("onb_risk"), variable=self.agreed, onvalue=True, offvalue=False,
+                            fg_color=c["accent"], hover_color=c["accent_hover"], border_color=c["button_hover"],
+                            text_color=c["text"], font=v2_font(13)).pack(anchor="w")
+
+        def _step_how(self) -> None:
+            c = COLORS
+            for number in (1, 2, 3):
+                card = v2_card(self.body)
+                card.pack(fill="x", pady=(14 if number == 1 else 10, 0))
+                row = v2_frame(card)
+                row.pack(fill="x", padx=16, pady=14)
+                V2Label(row, text=f" {number} ", bold=True, size=12, fg="#FFFFFF", bg=c["accent"]).pack(
+                    side="left", padx=(0, 14))
+                V2Label(row, text=t(f"onb_point_{number}"), wrap=520).pack(side="left", fill="x", expand=True)
+
+        def _step_setup(self) -> None:
+            app = self.app
+            card = v2_card(self.body)
+            card.pack(fill="x", pady=(14, 0))
+            inner = v2_frame(card)
+            inner.pack(fill="x", padx=18, pady=16)
+            V2Label(inner, text=t("settings_language"), muted=True).pack(anchor="w")
+            combo = V2Combo(inner, LANGUAGE_LABELS, width=260,
+                            command=lambda value: self.after(30, self._pick_language, combo.current()))
+            combo.current(LANGUAGE_CHOICES.index(app.state.settings["language"]))
+            combo.pack(anchor="w", pady=(4, 12))
+            for key, variable, command in (("boot_start", app.var_boot, app.toggle_boot),
+                                           ("auto_start", app.var_auto_start, app._save_settings),
+                                           ("check_update_on_start", app.var_check_updates, app._save_settings)):
+                c = COLORS
+                ctk.CTkSwitch(inner, text=t(key), variable=variable, command=command, onvalue=True, offvalue=False,
+                              progress_color=c["accent"], button_color="#FFFFFF", button_hover_color="#E3E5E8",
+                              fg_color=c["button"], text_color=c["text"], font=v2_font(13)).pack(anchor="w", pady=(8, 0))
+
+        def _pick_language(self, index: int) -> None:
+            if index < 0:
+                return
+            self.app.cmb_language.current(index)
+            self.app._on_language_selected()
+            self._render()
+
+        def _step_ready(self) -> None:
+            V2Label(self.body, text=t("onb_body_4"), wrap=600, muted=True).pack(anchor="w", pady=(14, 0))
+            row = v2_frame(self.body)
+            row.pack(anchor="w", pady=(22, 0))
+            V2Button(row, text=t("onb_run_check"), command=self.app.run_self_check).pack(side="left")
+            V2Button(row, text=t("btn_discord_server"), command=lambda: open_url(DISCORD_INVITE_URL)).pack(
+                side="left", padx=(8, 0))
+
+        # ------------------------------------------------------------------ 按鈕
+        def _next(self) -> None:
+            if self.step >= self.STEPS - 1:
+                self._finish()
+                return
+            self.step += 1
+            self._render()
+
+        def _back(self) -> None:
+            if self.step > 0:
+                self.step -= 1
+                self._render()
+
+        def _finish(self) -> None:
+            self.app.state.settings["onboarding_done"] = True
+            self.app.state.save()
+            try:
+                self.grab_release()
+            except tk.TclError:
+                pass
+            self.destroy()
+
+
+def create_root_and_app(settings: dict, autostart: bool):
+    """依設定挑新介面或舊介面，回傳視窗。新介面出問題時自動改用舊介面（並把原因寫進紀錄）。"""
+    root = None
+    if ctk is not None and os.environ.get("BADGE_IDLER_UI") != "classic" and settings.get("ui") != "classic":
+        try:
+            root = ctk.CTk()
+            AppV2(root, autostart=autostart)
+        except Exception:
+            write_log_file("[ERROR] The new interface failed to start, using the classic interface instead:\n"
+                           + traceback.format_exc())
+            try:
+                root.destroy()
+            except Exception:
+                pass
+            root = None
+    if root is None:
+        root = tk.Tk()
+        App(root, autostart=autostart)
+    return root
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     migrate_old_data()
@@ -4443,9 +5616,9 @@ def main(argv=None) -> int:
         return 0
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     rotate_log()
-    root = tk.Tk()
-    App(root, autostart="--autostart" in argv)
-    if "--autostart" in argv:
+    autostart = "--autostart" in argv
+    root = create_root_and_app(saved.settings, autostart)
+    if autostart:
         root.iconify()            # 開機自動啟動時先縮到工作列
     root.mainloop()
     return 0
