@@ -55,12 +55,12 @@ Di VirusTotal, tidak ada satu pun dari 63 mesin antivirus yang memindai ZIP Badg
 
 ### Opsi
 
+- **Memilih beberapa game sendiri:** di tab Game hours, Ctrl-klik (atau Shift-klik untuk rentang) di daftar game untuk memilih lebih dari satu game. Semua game yang kamu pilih berjalan bersamaan saat kamu klik *Start hours mode*, meskipun *Run at once* diset lebih rendah. Kalau *Run at once* lebih tinggi dari pilihanmu, slot sisanya diisi pilihan acak.
 - **Run at once (eksperimental):** menjalankan sampai 100 game tiruan sekaligus. Kalau Discord menghitung tiap game secara terpisah, jam bermain akan bertambah lebih cepat. Ini belum terkonfirmasi, jadi bandingkan badge-mu setelah sehari.
 - Menu **Show** di daftar game: *All games*, *Opened before*, *Never opened*, atau *New games*. Pilihan acak, termasuk game tambahan untuk *Run at once*, mengikuti menu ini. Mode games-played selalu memakai game yang belum pernah dibuka aplikasi.
 - **Search (pencarian):** ketik di kotak pencarian di atas daftar game mana pun. Huruf besar/kecil, aksen, dan tanda baca tidak berpengaruh, urutan kata juga tidak, dan kamu bisa mencari lewat nama exe atau ID game. Salah ketik sedikit tetap ketemu. Tekan **Enter** untuk memilih hasil pertama, **↓** untuk pindah ke daftar, **Esc** untuk menghapus teks.
 - **Previous game:** di tab Game hours, *Previous game* kembali ke game yang baru saja diganti oleh *Switch game* (sampai 50 langkah) dan menghapus tanda "not detected" miliknya.
 - **Tab History:** menampilkan semua game yang pernah kamu pakai beserta kapan terakhir dipakai, berapa kali, dan total waktunya. Cari atau urutkan, lalu klik dua kali sebuah game (atau klik *Use this game*) untuk berganti ke game itu. *Clear history* mengosongkan daftar tetapi tanda "opened" tetap ada.
-- **Antarmuka:** aplikasi dibuka dengan antarmuka baru berbasis sidebar (butuh library customtkinter: `start.bat` memasangnya otomatis dan versi EXE sudah menyertakannya). Saat pertama dibuka ada tutorial singkat yang bisa diputar ulang dari halaman Pengaturan. Kalau antarmuka baru tidak bisa dimulai, antarmuka klasik dipakai otomatis; kamu juga bisa memilihnya di Pengaturan.
 - **Tab Kredit dan pembaruan:** menampilkan pembuat aplikasi beserta tautan ke server Discord dan website. *Periksa pembaruan* mencari rilis yang lebih baru di GitHub; aplikasi juga memeriksanya sekali sehari saat dibuka, dan kamu bisa mematikannya di tab yang sama.
 - **New games:** daftar game memperbarui dirinya setiap hari, bahkan saat aplikasi tetap terbuka. Kalau Discord menambah game, aplikasi memberi tahu game mana saja dan menandainya dengan ★ selama 14 hari.
 - **Open this app when Windows starts** dan **Start hours mode when the app opens:** idle berlanjut sendiri setelah restart.

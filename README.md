@@ -55,12 +55,12 @@ On VirusTotal, none of the 63 antivirus engines that scanned the BadgeIdler-Extr
 
 ### Options
 
+- **Picking several games yourself:** on the Game hours tab, Ctrl-click (or Shift-click for a range) in the game list to select more than one game. Every game you selected runs at the same time when you click *Start hours mode*, even if *Run at once* is set lower. If *Run at once* is higher than your selection, the extra slots are filled with random picks.
 - **Run at once (experimental):** runs up to 100 dummy games at the same time. If Discord counts each game separately, hours add up faster. This isn't confirmed, so compare your badge after a day.
 - **Show** menu in the game list: *All games*, *Opened before*, *Never opened*, or *New games*. Random picks, including the extra games for *Run at once*, follow it. Games-played mode always uses games the app has never opened.
 - **Search:** type in the search box above any game list. Case, accents and punctuation don't matter, word order doesn't matter, and you can search by exe name or game ID. Small typos still find the game. Press **Enter** to pick the first result, **↓** to jump to the list, **Esc** to clear.
 - **Previous game:** on the Game hours tab, *Previous game* goes back to the game that *Switch game* just replaced (up to 50 steps), and removes its "not detected" mark.
 - **History tab:** lists every game you've used with when you last used it, how many times and the total time. Search or sort it, then double-click a game (or click *Use this game*) to switch to it. *Clear history* empties the list but keeps the "opened" marks.
-- **Interface:** the app opens with the new sidebar interface (it needs the customtkinter library: `start.bat` installs it and the EXE already includes it). The first time you open it, a short tutorial explains the basics, and you can replay it from the Settings page. If the new interface can't start, the classic one is used automatically; you can also pick it in Settings.
 - **Credits tab and updates:** shows who made the app, with links to the Discord server and website. *Check for updates* looks for a newer release on GitHub; the app also checks once a day when it opens, and you can turn that off in the same tab.
 - **New games:** the game list updates itself every day, even while the app stays open. When Discord adds games, the app tells you which ones and marks them with ★ for 14 days.
 - **Open this app when Windows starts** and **Start hours mode when the app opens:** idling resumes by itself after a restart.
