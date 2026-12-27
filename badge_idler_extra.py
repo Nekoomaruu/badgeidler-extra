@@ -1067,6 +1067,9 @@ def fmt_duration(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}"
 
 
+# ID: Mengubah detik jadi teks jam/menit untuk tampilan. Detik dibulatkan ke
+# atas ke menit terdekat supaya sisa waktu tidak terlihat lebih singkat dari
+# aslinya, lalu bagian jam atau menit yang nol tidak ditampilkan.
 def fmt_hours_minutes(seconds: float) -> str:
     """秒數 → 「3 小時 20 分」/ "3 h 20 min" """
     total_minutes = int(math.ceil(max(0.0, seconds) / 60))
