@@ -1119,6 +1119,9 @@ def rotate_log() -> None:
         pass
 
 
+# Mendekode output konsol Windows dengan encoding OEM lebih dulu, lalu
+# UTF-8, karena output perintah Windows sering bukan UTF-8. Latin-1 jadi
+# cadangan terakhir bila encoding itu tidak tersedia di sistem.
 def decode_console(data: bytes) -> str:
     """Windows 命令輸出的編碼是「OEM 字碼頁」（台灣是 cp950）。"""
     for encoding in ("oem", "utf-8"):
