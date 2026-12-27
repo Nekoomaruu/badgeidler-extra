@@ -1087,6 +1087,9 @@ def fmt_hours_minutes(seconds: float) -> str:
     return t("dur_m", m=minutes)
 
 
+# Mencari tier pertama yang ambangnya belum tercapai dari daftar tiers,
+# mengembalikan pasangan (nama, ambang) untuk ditampilkan sebagai target
+# berikutnya; None berarti value sudah mencapai tier tertinggi.
 def next_tier(value: int, tiers):
     """回傳下一個還沒達到的等級 (名稱, 門檻)；已經最高級回傳 None。"""
     for name, need in tiers:
