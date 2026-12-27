@@ -969,6 +969,9 @@ def current_language() -> str:
     return _current_language
 
 
+# ID: Mengambil teks antarmuka sesuai bahasa aktif. Teks Indonesia yang belum
+# ada di STRINGS_ID jatuh ke bahasa Inggris, dan placeholder seperti {name}
+# hanya diisi bila pemanggil memberi values, jadi teks polos tidak error.
 def t(key: str, **values) -> str:
     """取得目前語言的文字。t("now_playing", name="Minecraft") → 「開始假裝在玩：Minecraft」"""
     zh, en = STRINGS[key]
