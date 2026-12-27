@@ -932,6 +932,9 @@ STRINGS_ID = {
 _current_language = "en"
 
 
+# ID: Menentukan bahasa awal dari bahasa tampilan Windows (zh/id, selain itu en).
+# BADGE_IDLER_LANG hanya override untuk pengujian; bila API Windows gagal,
+# nama locale dipakai sebagai cadangan supaya aplikasi tetap bisa dibuka.
 def detect_language() -> str:
     """依照 Windows 的顯示語言決定：中文 → zh、印尼文 → id，其他 → en。"""
     forced = os.environ.get("BADGE_IDLER_LANG")      # 測試用
