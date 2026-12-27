@@ -997,6 +997,9 @@ def parse_version(text):
     return tuple(int(part) for part in match.group(1).split(".")) if match else None
 
 
+# ID: Membandingkan versi sebagai tuple angka, bukan teks, supaya 1.10 lebih
+# baru dari 1.9. Kekurangan bagian versi diisi 0 sehingga 1.8 sama dengan
+# 1.8.0; versi yang tidak terbaca dianggap tidak lebih baru.
 def is_newer(latest, current) -> bool:
     """latest 是不是比 current 新（1.8 和 1.8.0 視為相同）。"""
     a, b = parse_version(latest), parse_version(current)
