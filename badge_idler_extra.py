@@ -173,6 +173,9 @@ def get_data_dir() -> Path:
     return Path(base) / "BadgeIdler-Extra"
 
 
+# Menyalin state.json dan detectable.json dari folder data lama sekali saja,
+# hanya bila folder baru belum punya state.json. Folder lama tidak diubah,
+# dan kegagalan baca/tulis diabaikan supaya aplikasi tetap bisa mulai.
 def migrate_old_data(new_dir=None, old_dir=None) -> bool:
     """改名成 BadgeIdler-Extra 之後，第一次啟動時把舊資料夾的設定和紀錄複製過來。
     只複製、不動舊資料夾，原版程式還能繼續用。回傳有沒有複製。"""
