@@ -1107,6 +1107,9 @@ def write_log_file(line: str) -> None:
         pass
 
 
+# Mengganti log.txt menjadi log.old.txt bila ukurannya melewati 1 MB,
+# supaya file log tidak tumbuh tanpa batas. Kegagalan file diabaikan
+# karena rotasi log tidak boleh menghentikan aplikasi.
 def rotate_log() -> None:
     """紀錄檔超過 1MB 就換一個新的。"""
     try:
