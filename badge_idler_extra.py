@@ -1017,6 +1017,9 @@ class UpdateNotFound(Exception):
     """這個倉庫還沒有發佈任何版本（或倉庫不存在）。"""
 
 
+# ID: Memeriksa rilis terbaru lewat API GitHub dan mengembalikan tag + URL
+# halaman unduh. Respons 404 diubah jadi UpdateNotFound, tag/URL divalidasi,
+# dan URL yang mencurigakan diganti halaman rilis resmi repo tersebut.
 def fetch_latest_release(repo: str, timeout: float = 10, opener=None):
     """向 GitHub 查詢最新發佈的版本，回傳 (版本標籤, 下載頁面網址)。只會連到 api.github.com。"""
     opener = opener or urllib.request.urlopen
