@@ -161,6 +161,9 @@ GREEN, RED, GRAY = "#23A55A", "#F23F42", "#949BA4"
 CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # 執行命令時不要跳出黑色視窗
 
 
+# Menentukan folder data aplikasi: utamakan BADGE_IDLER_DATA untuk pengujian,
+# kalau tidak ada pakai %LOCALAPPDATA%\BadgeIdler-Extra agar path-nya tetap
+# sederhana dan tidak bergantung folder instalasi program.
 def get_data_dir() -> Path:
     """資料都放在 %LOCALAPPDATA%\\BadgeIdler-Extra（純英文路徑，比較不會出問題）。"""
     custom = os.environ.get("BADGE_IDLER_DATA")      # 測試用，可以指定別的資料夾
