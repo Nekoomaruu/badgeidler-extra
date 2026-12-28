@@ -1265,6 +1265,9 @@ def normalize_exe_name(raw):
     return name
 
 
+# Membuat kunci pembanding dari nama exe untuk mendeteksi tabrakan antar-game:
+# hanya nama file-nya yang dipakai, dan penanda 64-bit seperti "_64"/"x64"
+# dibuang supaya versi 32/64-bit dari game yang sama dianggap satu.
 def match_key(raw):
     """判斷「exe 檔名會不會和別的遊戲撞名」用的 key。"""
     if not isinstance(raw, str):
