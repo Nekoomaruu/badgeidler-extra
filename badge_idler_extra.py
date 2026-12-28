@@ -1000,6 +1000,9 @@ set_language(detect_language())
 # 小工具
 # ============================================================================
 
+# Mengubah teks versi seperti "v1.8" menjadi tuple angka (1, 8) agar bisa
+# dibandingkan per bagian; teks yang tidak diawali pola versi menghasilkan None,
+# sehingga pemanggil dapat memperlakukannya sebagai versi tidak dikenal.
 def parse_version(text):
     """"v1.8" → (1, 8)；看不懂就回傳 None。"""
     match = re.match(r"\s*[vV]?(\d+(?:\.\d+)*)", str(text))
