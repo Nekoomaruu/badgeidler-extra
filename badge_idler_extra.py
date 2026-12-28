@@ -1278,6 +1278,9 @@ def match_key(raw):
     return base or None
 
 
+# Memilih exe Windows pertama dari data sebuah game yang bisa disimulasikan:
+# bukan launcher dan tidak butuh argumen tambahan, lalu namanya divalidasi
+# lewat normalize_exe_name. Mengembalikan None bila tidak ada yang cocok.
 def pick_windows_exe(app: dict):
     """從一款遊戲的資料裡挑出可以模擬的 Windows 執行檔名稱。"""
     for entry in app.get("executables") or []:
