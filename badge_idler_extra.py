@@ -1241,6 +1241,9 @@ _BAD_PATH_CHARS = set('<>:"|?*')
 _RESERVED_NAMES = {"con", "prn", "aux", "nul"} | {f"com{i}" for i in range(1, 10)} | {f"lpt{i}" for i in range(1, 10)}
 
 
+# Membersihkan nama exe dari daftar game jadi huruf kecil dengan pemisah "/".
+# Mengembalikan None untuk nama yang tidak aman dibuat file palsunya, misalnya
+# path absolut, "..", karakter terlarang Windows, atau nama cadangan CON/NUL.
 def normalize_exe_name(raw):
     """把清單裡的 exe 名稱整理成小寫、用 / 分隔。不安全或不適合模擬的回傳 None。"""
     if not isinstance(raw, str):
