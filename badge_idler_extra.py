@@ -1167,6 +1167,9 @@ def write_crash_log(details: str) -> Path:
     return path
 
 
+# Menampilkan error lewat MessageBox Windows tanpa bergantung pada tkinter,
+# supaya tetap terlihat saat tkinter rusak atau exe tidak punya jendela konsol.
+# Di luar Windows, atau bila MessageBox gagal, pesan ditulis ke stderr.
 def show_native_error(title: str, message: str) -> None:
     """不靠 tkinter 跳出錯誤視窗（tkinter 壞掉、或 exe 沒有黑色視窗時也看得到）。"""
     if os.name == "nt":
