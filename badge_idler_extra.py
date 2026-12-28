@@ -1213,6 +1213,9 @@ def app_executable() -> str:
 # 遊戲清單
 # ============================================================================
 
+# Menormalkan teks untuk pencarian: huruf kecil, aksen dibuang, dan tanda baca
+# diganti spasi, supaya "Pokémon" tetap ketemu saat dicari "pokemon".
+# Huruf non-Latin seperti CJK dipertahankan apa adanya.
 def fold_text(text) -> str:
     """搜尋用：轉小寫、去掉重音符號、標點換成空白。CJK 等非拉丁文字原樣保留。"""
     text = unicodedata.normalize("NFKD", str(text).lower())
