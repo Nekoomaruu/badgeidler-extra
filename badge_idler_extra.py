@@ -1116,6 +1116,9 @@ def next_tier(value: int, tiers):
     return None
 
 
+# Menambahkan satu baris ke log.txt di folder data, diawali tanggal hari ini.
+# Folder dibuat bila belum ada, dan kegagalan menulis (OSError) diabaikan agar
+# pencatatan log tidak pernah menghentikan program utama.
 def write_log_file(line: str) -> None:
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
