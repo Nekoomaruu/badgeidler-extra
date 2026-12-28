@@ -1018,6 +1018,9 @@ def is_newer(latest, current) -> bool:
     return a + (0,) * (size - len(a)) > b + (0,) * (size - len(b))
 
 
+# Memastikan GITHUB_REPO sudah berbentuk pemilik/repo yang valid sebelum cek update.
+# Placeholder YOUR_GITHUB_USERNAME dianggap belum diatur, jadi aplikasi tidak
+# mencoba menghubungi repo contoh yang memang tidak ada.
 def update_source_configured() -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", GITHUB_REPO)) and "YOUR_GITHUB_USERNAME" not in GITHUB_REPO
 
