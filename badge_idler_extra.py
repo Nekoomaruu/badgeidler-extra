@@ -1054,6 +1054,9 @@ def fetch_latest_release(repo: str, timeout: float = 10, opener=None):
     return tag.strip()[:40], url
 
 
+# Mengubah kegagalan cek update menjadi teks singkat yang aman ditampilkan.
+# Error HTTP cukup ditampilkan kodenya, error jaringan alasannya, dan teks
+# dibatasi 150 karakter supaya pesan panjang tidak memenuhi antarmuka/log.
 def describe_update_error(exc) -> str:
     if isinstance(exc, urllib.error.HTTPError):
         return f"HTTP {exc.code}"
