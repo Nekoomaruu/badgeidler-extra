@@ -1194,6 +1194,9 @@ def bundled_file(name: str):
     return None
 
 
+# Mengembalikan path exe program ini untuk keperluan autostart. Versi beku
+# PyInstaller memakai sys.executable, versi Nuitka memakai argv0 aslinya, dan
+# menjalankan dari source memakai path absolut argumen pertama.
 def app_executable() -> str:
     """exe 版的 exe 檔路徑。"""
     if getattr(sys, "frozen", False):                  # PyInstaller
