@@ -961,6 +961,9 @@ def detect_language() -> str:
     return "zh" if name.startswith(("zh", "chinese")) else "id" if name.startswith(("id", "indonesian")) else "en"
 
 
+# Mengubah pilihan bahasa di pengaturan menjadi bahasa yang benar-benar dipakai.
+# Pilihan zh/en/id dipakai apa adanya, sedangkan auto atau nilai tak dikenal
+# diteruskan ke detect_language() supaya mengikuti bahasa Windows/locale.
 def resolve_language(choice: str) -> str:
     """設定值（auto / zh / en / id）→ 實際使用的語言。"""
     return choice if choice in LANGUAGES else detect_language()
