@@ -1065,6 +1065,9 @@ def describe_update_error(exc) -> str:
     return (str(exc) or exc.__class__.__name__)[:150]
 
 
+# Membuka tautan di browser bawaan, tetapi hanya untuk URL https.
+# Pembatasan ini mencegah URL dari data luar menjalankan skema lain, dan
+# kegagalan membuka browser diabaikan supaya aplikasi tetap berjalan.
 def open_url(url: str) -> None:
     """用預設瀏覽器開網頁（只開 https 網址）。"""
     if isinstance(url, str) and url.startswith("https://"):
