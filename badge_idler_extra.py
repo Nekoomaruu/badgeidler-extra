@@ -1153,6 +1153,9 @@ def decode_console(data: bytes) -> str:
     return data.decode("latin-1")
 
 
+# Menyimpan detail crash ke crash_log.txt dengan penanda waktu, untuk diagnosis
+# setelah program tertutup. Kegagalan menulis diabaikan, tetapi path file tetap
+# dikembalikan ke pemanggil.
 def write_crash_log(details: str) -> Path:
     path = DATA_DIR / "crash_log.txt"
     try:
