@@ -1077,6 +1077,9 @@ def open_url(url: str) -> None:
             pass
 
 
+# Memformat durasi detik menjadi jam:menit:detik dengan dua digit per bagian.
+# Nilai negatif dianggap nol dan pecahan detik dibuang, cocok untuk timer
+# berjalan yang cukup ditampilkan sampai ketelitian detik.
 def fmt_duration(seconds: float) -> str:
     """秒數 → 時:分:秒"""
     seconds = max(0, int(seconds))
