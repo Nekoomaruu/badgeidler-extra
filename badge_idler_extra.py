@@ -1179,6 +1179,9 @@ def show_native_error(title: str, message: str) -> None:
         sys.stderr.write(message + "\n")
 
 
+# Mencari file pendamping (misalnya ikon) di folder program, lalu di folder
+# sementara PyInstaller (_MEIPASS) untuk versi exe. Mengembalikan path pertama
+# yang benar-benar ada sebagai file, atau None bila tidak ditemukan.
 def bundled_file(name: str):
     """exe 版會把檔案包在程式裡，這裡找出它解開後的位置；找不到回傳 None。"""
     folders = [Path(__file__).resolve().parent]
