@@ -1294,6 +1294,9 @@ def pick_windows_exe(app: dict):
     return None
 
 
+# Membersihkan nama game dari daftar Discord sebelum ditampilkan dan disimpan.
+# Karakter tak tercetak (baris baru, tab) jadi spasi, spasi beruntun dirapikan,
+# lalu nama dipotong 80 karakter; nama yang kosong diganti "Unknown".
 def clean_game_name(raw) -> str:
     text = "".join(ch if ch.isprintable() else " " for ch in str(raw))   # 換行、Tab 等換成空白
     text = re.sub(r"\s+", " ", text).strip()
