@@ -1456,6 +1456,9 @@ def remember_list_source(url: str) -> None:
         pass
 
 
+# Kembalikan URL asal cache hanya bila ukuran dan mtime cache masih sama
+# persis dengan catatan remember_list_source. Cache yang diganti, catatan
+# rusak, atau URL bukan teks menghasilkan string kosong.
 def cached_list_source() -> str:
     """快取清單的來源網址。快取被別的程式（例如舊版）換過、或紀錄壞掉時回傳空字串。"""
     try:
