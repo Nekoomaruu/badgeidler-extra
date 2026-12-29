@@ -1810,6 +1810,9 @@ namespace BadgeIdler
 RUNNER_VERSION = hashlib.sha1(RUNNER_SOURCE.encode("utf-8")).hexdigest()[:12]
 
 
+# Cari csc.exe bawaan .NET Framework 4, utamakan versi 64-bit lalu 32-bit.
+# Compiler ini dipakai membangun runner palsu tanpa memasang SDK tambahan.
+# Kembalikan None bila tidak ditemukan supaya pemanggil bisa menampilkan error yang jelas.
 def find_csc():
     """找 Windows 內建的 C# 編譯器（.NET Framework 4 附的，Windows 10/11 都有）。"""
     windir = os.environ.get("WINDIR", r"C:\Windows")
