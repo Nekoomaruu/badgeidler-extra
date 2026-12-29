@@ -1443,6 +1443,9 @@ def download_list(url: str, timeout: float = 60) -> bytes:
         return response.read()
 
 
+# Catat URL asal cache daftar beserta ukuran dan waktu ubah file cache.
+# Pasangan ukuran dan mtime ini jadi sidik jari: kalau cache diganti program
+# lain, catatannya tidak cocok lagi. Kegagalan menulis catatan diabaikan.
 def remember_list_source(url: str) -> None:
     """記下快取清單是從哪個網址下載的，連同快取檔的大小和修改時間（快取被別的程式改過就對不上）。"""
     try:
