@@ -1356,6 +1356,9 @@ class GameLibrary:
             games.append(Game(app_id, clean_game_name(name), exe))
         return cls(games, len(apps))
 
+    # Menyiapkan teks pembanding pencarian sekali saja untuk tiap game: nama
+    # ternormalisasi, nama tanpa spasi, dan nama file exe-nya. Dengan begitu
+    # search() tidak perlu menormalisasi ulang ribuan nama di tiap ketikan.
     def _build_index(self) -> None:
         """替每款遊戲先算好比對用的文字（只做一次）：名稱、去空白的名稱、exe 檔名。"""
         self._index = []
