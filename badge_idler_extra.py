@@ -1316,6 +1316,9 @@ class GameLibrary:
         self._build_index()
         self.source = ""                  # 清單是從哪個網址來的（用來判斷是不是 Discord 官方清單）
 
+    # Mengubah daftar mentah Discord jadi GameLibrary yang aman dipakai:
+    # ID ganda/tidak valid, nama kosong, exe yang dipakai game lain (risiko
+    # salah dikenali Discord), dan path Windows terlalu panjang dibuang.
     @classmethod
     def from_raw(cls, raw, games_dir=None, max_path: int = 240) -> GameLibrary:
         if not isinstance(raw, list):
