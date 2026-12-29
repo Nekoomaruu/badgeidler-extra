@@ -1513,6 +1513,9 @@ def load_library(force_download: bool = False, log=print) -> GameLibrary:
 _known_lock = threading.Lock()
 
 
+# Bandingkan daftar resmi Discord dengan ID yang pernah dilihat untuk menemukan game baru.
+# Pertama kali atau saat aturan seleksi berubah, daftar saat ini hanya dicatat tanpa notifikasi.
+# ID lama tetap disimpan agar game yang sempat hilang lalu kembali tidak dilaporkan lagi.
 def find_new_games(library, path=None) -> list:
     """跟之前看過的遊戲比對，找出 Discord 新增的遊戲（回傳 Game 清單）。
 
