@@ -1865,6 +1865,9 @@ def build_runner(log=print) -> Path:
 _ENVIRONMENT_WINERRORS = {5, 32, 225, 226, 1260, 4551}
 
 
+# Terjemahkan kode error Windows saat runner gagal dibuka menjadi penjelasan yang bisa ditindaklanjuti.
+# Kode antivirus, kebijakan keamanan, dan file terkunci dibedakan karena cara mengatasinya berbeda.
+# Error lain dikembalikan apa adanya agar detail aslinya tidak hilang.
 def explain_launch_error(exc) -> str:
     code = getattr(exc, "winerror", None)
     if code in (225, 226):
