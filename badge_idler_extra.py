@@ -1420,6 +1420,9 @@ class GameLibrary:
             results = results[:limit]
         return results
 
+    # Ambil sejumlah game secara acak tanpa pengulangan, melewati ID di exclude.
+    # Jumlah yang diminta dibatasi antara nol dan isi pool, jadi meminta lebih
+    # banyak daripada game yang tersedia tidak membuat random.sample error.
     def pick_random(self, count: int, exclude=()):
         """隨機挑 count 款（不重複、排除 exclude 裡的遊戲 ID）。"""
         exclude = set(exclude)
