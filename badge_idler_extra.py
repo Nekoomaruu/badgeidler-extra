@@ -1879,6 +1879,9 @@ def explain_launch_error(exc) -> str:
     return str(exc)
 
 
+# Bentuk path exe palsu di bawah folder game berdasarkan ID dan path exe dari daftar Discord.
+# Path akhir wajib tetap di dalam folder dasar; bila keluar, lempar ValueError.
+# Pemeriksaan ini menjadi pengaman terakhir sebelum file runner disalin atau dijalankan.
 def fake_exe_path(game: Game, games_dir=None) -> Path:
     """假遊戲 exe 的位置：games\\<遊戲ID>\\<清單上的 exe 路徑>"""
     base = Path(games_dir) if games_dir else GAMES_DIR
