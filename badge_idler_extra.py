@@ -1430,6 +1430,9 @@ class GameLibrary:
         return random.sample(pool, min(max(0, int(count)), len(pool)))
 
 
+# Unduh daftar game mentah dari URL dan kembalikan isinya sebagai bytes.
+# Header User-Agent browser dan Accept JSON dipakai supaya sumber daftar
+# mau melayani permintaan; parsing dan validasi dilakukan pemanggilnya.
 def download_list(url: str, timeout: float = 60) -> bytes:
     request = urllib.request.Request(url, headers={
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
