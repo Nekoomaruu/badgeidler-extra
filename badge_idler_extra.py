@@ -1306,6 +1306,9 @@ def clean_game_name(raw) -> str:
 class GameLibrary:
     """整理好、可以拿來模擬的遊戲清單。"""
 
+    # Menyimpan daftar game yang sudah lolos saringan dalam urutan nama A-Z,
+    # supaya tampilan dan pencarian selalu rapi; by_id memudahkan mencari game
+    # dari ID-nya, lalu indeks pencarian dibangun; source diisi pemanggil nanti.
     def __init__(self, games, total_apps: int):
         self.games = sorted(games, key=lambda g: g.name.lower())
         self.by_id = {g.id: g for g in self.games}
