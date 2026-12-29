@@ -1827,6 +1827,9 @@ class CscMissingError(RuntimeError):
     """電腦上找不到 C# 編譯器。"""
 
 
+# Siapkan BadgeIdlerRunner.exe dan pakai ulang bila cap versinya masih sama dengan sumber saat ini.
+# Pada build frozen, runner bawaan disalin; selain itu sumber C# dikompilasi dengan csc Windows.
+# Kegagalan kompilasi diteruskan sebagai RuntimeError berisi potongan output terakhir compiler.
 def build_runner(log=print) -> Path:
     """準備假遊戲執行器：exe 版直接用內附的；否則用 csc 編譯。已經準備好而且版本相同就直接用。"""
     RUNNER_DIR.mkdir(parents=True, exist_ok=True)
