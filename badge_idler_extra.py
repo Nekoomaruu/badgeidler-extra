@@ -1367,6 +1367,9 @@ class GameLibrary:
             exe = fold_text(game.exe.rsplit("/", 1)[-1])
             self._index.append((game, name, name.replace(" ", ""), exe))
 
+    # Mencari game dari teks pengguna, tanpa peduli huruf besar/kecil, aksen,
+    # tanda baca, atau spasi; bisa juga lewat nama exe dan ID. Hasil diurutkan
+    # dari yang paling mirip; bila kosong, ejaan meleset dicoba dicocokkan samar.
     def search(self, text: str, limit: int = 300, keep=None):
         """搜尋遊戲。不分大小寫、重音符號，標點和空白不影響（"counter strike" 找得到 "Counter-Strike"）。
         也可以用 exe 檔名或遊戲 ID 搜尋。排序：完全相同 > 開頭符合 > 每個字都是某個單字的開頭 >
