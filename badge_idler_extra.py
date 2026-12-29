@@ -1472,6 +1472,9 @@ def cached_list_source() -> str:
     return ""
 
 
+# Muat GameLibrary: unduh ulang bila cache kedaluwarsa atau dipaksa, coba
+# tiap sumber sampai valid, dan bila semua gagal pakai cache lama. Tanpa
+# cache atau tanpa game yang bisa dipakai, lempar RuntimeError.
 def load_library(force_download: bool = False, log=print) -> GameLibrary:
     """讀取遊戲清單：太舊或強制更新就重新下載，下載失敗就用之前存的。"""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
