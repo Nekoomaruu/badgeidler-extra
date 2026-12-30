@@ -2066,6 +2066,9 @@ class State:
 
     HISTORY_MAX = 1000
 
+    # _load_history membersihkan riwayat dari file: entri ID/nama tidak valid dibuang.
+    # Angka negatif atau tidak finite diganti 0, mode tak dikenal dianggap "hours".
+    # Hasilnya dict riwayat yang aman dipakai UI tanpa cek ulang di mana-mana.
     @staticmethod
     def _load_history(raw) -> dict:
         """讀取使用紀錄；格式不對的項目直接略過（舊版存檔沒有這一欄）。"""
