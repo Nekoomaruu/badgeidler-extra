@@ -2117,6 +2117,9 @@ class State:
         if entry is not None:
             entry["seconds"] += seconds
 
+    # Catat game yang baru ditemukan beserta waktu penemuannya.
+    # setdefault menjaga waktu penemuan pertama, jadi game yang sama
+    # tidak terlihat baru lagi setiap daftar Discord diperiksa ulang.
     def add_new_games(self, games, now=None) -> None:
         now = time.time() if now is None else now
         for game in games:
