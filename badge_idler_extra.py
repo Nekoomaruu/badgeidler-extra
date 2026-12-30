@@ -1990,6 +1990,9 @@ def self_test_launch(runner, seconds: float = 2.0, games_dir=None):
 # ============================================================================
 
 class State:
+# State menyimpan semua data yang harus bertahan antar sesi di satu file JSON.
+    # played/opened/bad_ids mencegah game yang sama dipilih ulang atau yang bermasalah dicoba lagi.
+    # history dan settings dimulai kosong/default, lalu diisi load() dari file bila ada.
     def __init__(self, path: Path):
         self.path = path
         self.played_ids = set()       # 款數模式已經跑完的遊戲
