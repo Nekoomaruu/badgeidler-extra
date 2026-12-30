@@ -1895,6 +1895,9 @@ def fake_exe_path(game: Game, games_dir=None) -> Path:
 class FakeGame:
     """一個假遊戲程式（一個視窗）。"""
 
+    # Satu FakeGame mewakili satu jendela game palsu: game yang ditiru,
+    # runner yang disalin jadi exe-nya, slot, dan mode tampilannya.
+    # play_seconds dan crash_times dipakai menghitung waktu main dan crash berulang.
     def __init__(self, game: Game, runner, slot: int = 0, minimized: bool = False,
                  stream: bool = False, games_dir=None):
         self.game = game
