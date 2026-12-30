@@ -2092,6 +2092,9 @@ class State:
                                  "mode": mode if mode in ("hours", "variety", "stream") else "hours"}
         return history
 
+    # note_used mencatat satu kali pemakaian game: count naik, last dan mode diperbarui.
+    # Entri baru dibuat dengan first=last=sekarang bila game belum pernah dipakai.
+    # Riwayat dibatasi HISTORY_MAX, yang paling lama tidak dipakai dibuang lebih dulu.
     def note_used(self, game, mode: str, now=None) -> None:
         """記下「用了這款遊戲一次」。"""
         now = time.time() if now is None else now
