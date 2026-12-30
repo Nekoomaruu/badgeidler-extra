@@ -1945,6 +1945,9 @@ class FakeGame:
     def is_running(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
 
+    # Minta proses berhenti (terminate) dan tunggu paling lama 3 detik;
+    # kegagalan atau timeout diabaikan supaya menutup aplikasi tidak macet.
+    # Pipe stdin selalu ditutup sesudahnya, yang juga memicu runner menutup diri.
     def stop(self) -> None:
         proc = self.proc
         if proc is not None and proc.poll() is None:
