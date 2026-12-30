@@ -1914,6 +1914,9 @@ class FakeGame:
     def exe_path(self) -> Path:
         return fake_exe_path(self.game, self.games_dir)
 
+    # Salin runner ke path exe game bila belum ada atau isinya berbeda, lalu
+    # jalankan dengan judul, slot, dan opsi minimize/stream sesuai mode.
+    # Pipe stdin (--watch-stdin) membuat game palsu ikut mati bila program utama mati.
     def start(self) -> None:
         path = self.exe_path
         path.parent.mkdir(parents=True, exist_ok=True)
