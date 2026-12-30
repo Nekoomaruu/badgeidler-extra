@@ -2109,6 +2109,9 @@ class State:
             for key in oldest[:len(self.history) - self.HISTORY_MAX]:
                 del self.history[key]
 
+# Tambahkan detik main ke entri riwayat yang sudah dibuat note_used.
+    # Kalau ID-nya tidak ada, entri baru tidak dibuat di sini, supaya
+    # pencatatan jumlah pemakaian dan durasi mainnya tetap terpisah.
     def add_history_seconds(self, game_id: str, seconds: float) -> None:
         entry = self.history.get(game_id)
         if entry is not None:
