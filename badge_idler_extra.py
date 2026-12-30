@@ -2003,6 +2003,9 @@ class State:
         self.history = {}             # 使用紀錄：遊戲 ID → {name, first, last, count, seconds, mode}
         self.settings = dict(DEFAULT_SETTINGS)
 
+    # load membaca state.json dengan hati-hati: file rusak/bukan dict berarti mulai dari default.
+    # Tiap field divalidasi tipenya, jadi edit manual yang salah tidak membuat program crash.
+    # opened_ids digabung played_ids karena versi lama hanya menyimpan played_ids.
     def load(self) -> None:
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
