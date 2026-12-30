@@ -2180,6 +2180,9 @@ class Idler:
     def running_ids(self):
         return {fg.game.id for fg in self.slots}
 
+    # Pilih game acak dari library sesuai cakupan pick_mode: semua,
+    # yang pernah dibuka, yang belum pernah, atau yang baru ditemukan.
+    # Game bermasalah dan ID di exclude selalu dilewati.
     def pick_games(self, count: int, pick_mode: str = "all", exclude=()):
         """依照範圍（全部／開過的／沒開過的／新遊戲）隨機挑 count 款，排除 exclude 和偵測不到的遊戲。"""
         exclude = set(exclude) | self.state.bad_ids
