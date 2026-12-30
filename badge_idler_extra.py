@@ -1966,6 +1966,9 @@ class FakeGame:
                 pass
 
 
+# Uji coba jalankan game palsu contoh selama beberapa detik untuk memastikan
+# runner tidak diblokir antivirus atau kebijakan Windows. Kembalikan None
+# bila masih jalan saat dicek, atau teks penyebabnya bila gagal/mati sendiri.
 def self_test_launch(runner, seconds: float = 2.0, games_dir=None):
     """試跑一個假遊戲幾秒鐘，確認沒有被防毒或系統擋下。成功回傳 None，失敗回傳原因。"""
     game = Game("1000000000000000000", t("self_test_title"), "selftest/badge_idler_selftest.exe")
