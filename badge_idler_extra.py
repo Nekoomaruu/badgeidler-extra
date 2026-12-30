@@ -1933,6 +1933,9 @@ class FakeGame:
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                                      stderr=subprocess.DEVNULL, cwd=str(path.parent))
 
+    # None berarti proses masih jalan; angka berarti sudah berakhir dengan
+    # kode itu. Belum pernah start() dianggap -1, bukan None, supaya
+    # pemanggil tidak mengira game palsu sedang berjalan.
     def exit_code(self):
         """還在執行回傳 None；已經結束回傳結束代碼。"""
         if self.proc is None:
