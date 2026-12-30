@@ -2042,6 +2042,9 @@ class State:
         if not low <= self.settings["auto_stop_hours"] <= high:      # 超出範圍（或 NaN）就用預設
             self.settings["auto_stop_hours"] = DEFAULT_SETTINGS["auto_stop_hours"]
 
+    # save menulis state ke file .tmp dulu lalu os.replace ke file asli.
+    # Cara ini membuat file lama tetap utuh bila program mati di tengah penulisan.
+    # Kegagalan OSError diabaikan supaya menyimpan state tidak pernah mengganggu sesi yang jalan.
     def save(self) -> None:
         data = {
             "played_ids": sorted(self.played_ids),
