@@ -2141,6 +2141,9 @@ class State:
 # ============================================================================
 
 class Idler:
+    # Idler mengatur sesi main palsu: runner dan library diisi saat
+    # persiapan selesai, slots berisi FakeGame yang sedang berjalan,
+    # dan mode membedakan sesi jam dari sesi giliran banyak game.
     def __init__(self, state: State, log):
         self.state = state
         self.log = log
