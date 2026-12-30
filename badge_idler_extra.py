@@ -2126,6 +2126,9 @@ class State:
             self.new_games.setdefault(game.id, now)
         self.prune_new_games(now)
 
+    # Buang game dari daftar baru setelah lewat NEW_GAME_DAYS hari.
+    # Batasnya dihitung dari waktu penemuan yang tersimpan, bukan dari
+    # kapan game itu terakhir dimainkan atau diperiksa.
     def prune_new_games(self, now=None) -> None:
         """發現超過 NEW_GAME_DAYS 天的遊戲就不算新遊戲了。"""
         now = time.time() if now is None else now
