@@ -2337,6 +2337,9 @@ class Idler:
         self.main_history.append((game, marked))
         del self.main_history[:-self.MAIN_HISTORY_MAX]
 
+        # Kembali ke game sebelumnya hanya masuk akal saat mode jam berjalan, ada
+        # game utama yang aktif, dan riwayat game utama tidak kosong; di luar itu
+        # restore_previous tidak punya tujuan yang aman untuk ditukar.
     def can_restore(self) -> bool:
         return self.mode == "hours" and bool(self.slots) and bool(self.main_history)
 
