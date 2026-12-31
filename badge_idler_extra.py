@@ -2470,6 +2470,9 @@ class Idler:
         return remaining / max(1, self.parallel)
 
     # ---------- 共用 ----------
+    # Hentikan sesi apa pun: tutup semua game palsu, kosongkan slot dan antrean,
+    # matikan penahan sleep, lalu simpan state. Hasil mode giliran dicatat dulu
+    # ke last_result sebelum dibersihkan, dan quiet menekan pesan log berhenti.
     def stop(self, quiet: bool = False) -> None:
         was_running = self.mode is not None
         if self.mode == "variety":
