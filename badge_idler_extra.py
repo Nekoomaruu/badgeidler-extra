@@ -2445,6 +2445,9 @@ class Idler:
                     self.stop(quiet=True)
                     return
 
+    # Selesaikan mode giliran setelah antrean dan slot kosong: simpan hasil lewat
+    # stop(), catat jumlah selesai dan dilewati, lalu mulai mode jam bila then_hours
+    # memang disiapkan sejak awal sesi.
     def _finish_variety(self) -> None:
         then = self.then_hours
         self.stop(quiet=True)              # stop() 會順便記下 last_result
