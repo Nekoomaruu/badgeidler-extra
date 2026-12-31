@@ -2432,6 +2432,9 @@ class Idler:
         self._fill_variety()
         return self.mode == "variety"
 
+    # Isi slot kosong dari antrean sampai jumlah parallel terpenuhi atau antrean habis.
+    # Game yang gagal jalan dihitung sebagai dilewati, dan tiga kegagalan beruntun
+    # menghentikan sesi supaya tidak mencoba terus saat lingkungan bermasalah.
     def _fill_variety(self) -> None:
         while self.mode == "variety" and len(self.slots) < self.parallel and self.queue:
             game = self.queue.pop(0)
