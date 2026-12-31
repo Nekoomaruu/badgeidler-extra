@@ -2289,6 +2289,9 @@ class Idler:
         self.set_stop_after(stop_after)
         return True
 
+    # Atur batas berhenti otomatis mode jam, dihitung dari detik sesi saat ini.
+    # Mengubah batas di tengah sesi memulai hitungan dari saat perubahan, dan
+    # nilai yang sama persis diabaikan supaya hitungan tidak terulang tanpa sengaja.
     def set_stop_after(self, seconds) -> None:
         """設定時數模式再掛幾秒後自動停止（None 或 0 = 不自動停止）。
 
