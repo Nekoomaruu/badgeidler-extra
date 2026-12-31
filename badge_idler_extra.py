@@ -2343,6 +2343,9 @@ class Idler:
     def can_restore(self) -> bool:
         return self.mode == "hours" and bool(self.slots) and bool(self.main_history)
 
+        # Tukar game di slot pertama (game utama) tanpa menandai game lama bermasalah;
+        # bila game baru gagal jalan, game lama dijalankan lagi tanpa dicatat ulang,
+        # dan hasil True hanya bila game baru benar-benar berhasil dimulai.
     def _swap_slot0(self, game: Game) -> bool:
         """把第一個位置的遊戲換成 game（不標記偵測不到）。新遊戲開不起來就換回原本那款。"""
         current = self.slots[0]
