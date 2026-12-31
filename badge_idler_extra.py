@@ -2459,6 +2459,9 @@ class Idler:
                              then.get("pick_mode", "all"), then.get("stop_after"),
                              main_games=then.get("games"))
 
+    # Perkirakan sisa waktu mode giliran dari sisa durasi game yang sedang berjalan
+    # ditambah durasi penuh game di antrean, lalu dibagi jumlah parallel.
+    # Ini perkiraan kasar untuk tampilan, jadi di luar mode giliran hasilnya nol.
     def variety_eta_seconds(self) -> float:
         if self.mode != "variety":
             return 0.0
