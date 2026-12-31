@@ -2200,6 +2200,9 @@ class Idler:
             pool.append(game)
         return random.sample(pool, min(max(0, int(count)), len(pool)))
 
+    # Cari nomor slot terkecil yang belum dipakai FakeGame yang sedang berjalan.
+    # Nomor ini dipakai lagi setelah slot kosong, jadi jendela game palsu tidak
+    # terus naik nomornya setiap kali ada game yang diganti.
     def _free_slot(self) -> int:
         used = {fg.slot for fg in self.slots}
         slot = 0
