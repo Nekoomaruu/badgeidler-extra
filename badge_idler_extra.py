@@ -2244,6 +2244,9 @@ class Idler:
         self._set_awake(True)
 
     # ---------- 時數模式 ----------
+    # Mulai mode jam: game utama pilihan pengguna diisi dulu, sisanya dipilih
+    # acak sesuai pick_mode sampai mencapai jumlah paralel yang diminta.
+    # Bila tidak ada game baru yang bisa dipakai, pilihan kembali ke semua game.
     def start_hours(self, main_game=None, parallel: int = 1, minimized: bool = False,
                     pick_mode: str = "all", stop_after=None, main_games=None) -> bool:
         """stop_after：掛滿幾秒後自動停止（None = 一直掛到手動停止）。"""
