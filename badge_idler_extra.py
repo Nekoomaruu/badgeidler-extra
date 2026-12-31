@@ -2330,6 +2330,9 @@ class Idler:
             self.slots.insert(0, fake)
         return fake
 
+        # Simpan game utama sebelumnya ke riwayat supaya bisa dikembalikan lewat
+        # restore_previous; marked menandai apakah game itu ditandai bermasalah oleh
+        # replace_main, dan riwayat dibatasi MAIN_HISTORY_MAX entri terakhir.
     def _push_main(self, game: Game, marked: bool) -> None:
         self.main_history.append((game, marked))
         del self.main_history[:-self.MAIN_HISTORY_MAX]
