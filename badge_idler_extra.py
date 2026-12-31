@@ -2360,6 +2360,9 @@ class Idler:
             self.slots.insert(0, fake)
         return ok
 
+        # Kembalikan game utama sebelumnya dari riwayat, melewati game yang ternyata
+        # sudah berjalan di slot lain; tanda bermasalah dicabut hanya bila game itu
+        # memang ditandai oleh replace_main, dan entri disimpan lagi bila gagal jalan.
     def restore_previous(self):
         """時數模式：回到上一款主遊戲。上次是被「換一款」標成偵測不到的，會一併取消標記。"""
         if not self.can_restore():
