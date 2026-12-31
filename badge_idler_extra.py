@@ -2382,6 +2382,9 @@ class Idler:
         self.log(t("no_previous"))
         return None
 
+        # Ganti game utama ke game pilihan pengguna (misalnya dari riwayat) dan simpan
+        # game lama ke riwayat tanpa tanda bermasalah; game yang sudah berjalan ditolak,
+        # sedangkan tanda bermasalah game pilihan dicabut karena dipilih dengan sengaja.
     def switch_main(self, game: Game):
         """時數模式：把主遊戲換成指定的遊戲（例如從使用紀錄挑）。原本那款放進「上一款」。"""
         if self.mode != "hours" or not self.slots:
