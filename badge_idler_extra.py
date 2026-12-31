@@ -2306,6 +2306,9 @@ class Idler:
         if self.mode == "hours":
             self.log(t("auto_stop_set", time=fmt_hours_minutes(seconds)) if seconds else t("auto_stop_off"))
 
+    # Ganti game utama mode jam yang tidak terdeteksi dengan pilihan acak lain.
+    # Game lama ditandai bermasalah dan disimpan di main_history, jadi pengguna
+    # masih bisa kembali ke game itu lewat restore_previous.
     def replace_main(self):
         """時數模式：目前的主要遊戲偵測不到 → 標記起來、換一款。換掉的那款可以用 restore_previous() 回來。"""
         if self.mode != "hours" or not self.slots:
