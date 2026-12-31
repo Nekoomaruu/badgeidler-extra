@@ -2401,6 +2401,9 @@ class Idler:
         return self.slots[0]
 
     # ---------- 款數模式 ----------
+    # Mulai mode giliran: pilih game yang belum pernah dibuka, antrekan semuanya,
+    # lalu jalankan sebanyak parallel sekaligus masing-masing selama minutes menit.
+    # then_hours disimpan agar sesi jam bisa dilanjutkan otomatis setelah antrean habis.
     def start_variety(self, count: int, minutes: float, parallel: int = 1,
                       minimized: bool = False, then_hours=None) -> bool:
         if not self.ready:
