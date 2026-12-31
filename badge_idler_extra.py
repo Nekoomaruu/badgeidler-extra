@@ -2212,6 +2212,9 @@ class Idler:
 
     MAIN_HISTORY_MAX = 50
 
+    # Jalankan satu game palsu, lalu masukkan ke slots dan catat riwayatnya.
+    # Runner yang hilang dihitung sebagai kegagalan beruntun karena mencoba lagi
+    # tidak akan membantu, dan error lingkungan tidak menandai game sebagai buruk.
     def _launch(self, game: Game, slot=None, record: bool = True):
         if not Path(self.runner).is_file():
             self._launch_failures += 3          # 執行器不見了，再試也沒用
