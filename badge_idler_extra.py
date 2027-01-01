@@ -2566,6 +2566,9 @@ class Idler:
             self.state.save()
             self._last_save = now
 
+    # Idler._drop: hentikan satu FakeGame dan keluarkan dari slots; di mode giliran
+    # game yang dibuang ini dihitung sebagai dilewati (variety_skipped), bukan
+    # selesai, supaya laporan akhir _finish_variety tetap jujur.
     def _drop(self, fake: FakeGame) -> None:
         fake.stop()
         if fake in self.slots:
