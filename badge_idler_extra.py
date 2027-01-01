@@ -2751,6 +2751,9 @@ def _inside_crossings(crossings, x: float) -> bool:
     return inside
 
 
+# Cek titik (x, y) ada di dalam persegi panjang bersudut melengkung.
+# Titik dijepit ke daerah tengah yang lurus, lalu jaraknya ke titik
+# jepit itu dibandingkan dengan radius sudut.
 def _in_rounded_rect(x: float, y: float, left: float, top: float, right: float, bottom: float, radius: float) -> bool:
     if x < left or x > right or y < top or y > bottom:
         return False
