@@ -2738,6 +2738,9 @@ def _hex_rgb(color: str):
     return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
 
 
+# Tentukan titik x ada di dalam poligon dari daftar titik potong garis
+# horizontal yang sudah terurut: tiap melewati satu potongan, status
+# dalam/luar berbalik (aturan even-odd untuk mengisi bentuk).
 def _inside_crossings(crossings, x: float) -> bool:
     """crossings 是一條水平線跟多邊形的交點（排好序），回傳 x 在不在多邊形裡面。"""
     inside = False
