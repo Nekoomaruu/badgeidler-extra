@@ -2490,6 +2490,11 @@ class Idler:
         if was_running and not quiet:
             self.log(t("stopped_all"))
 
+    # Idler.tick: dipanggil berkala; dt dibatasi 5 detik agar tidur komputer tidak
+    # ikut terhitung, dan waktu hanya bertambah bila Discord berjalan. Game yang
+    # ditutup pengguna dibuang, crash 3x semenit ditandai bermasalah, selain itu
+    # dihidupkan lagi; batas mode jam, giliran mode variety, dan simpan state
+    # tiap menit juga ditangani di sini.
     def tick(self, now=None) -> None:
         now = time.monotonic() if now is None else now
         if self.mode is None:
