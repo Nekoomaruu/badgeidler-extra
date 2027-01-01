@@ -2731,6 +2731,9 @@ def _png_bytes(width: int, height: int, raw: bytes) -> bytes:
         + chunk(b"IEND", b"")
 
 
+# Ubah warna hex "#rrggbb" jadi tuple (r, g, b) berisi angka 0-255.
+# Tiap pasangan digit hex dibaca sebagai satu kanal warna, supaya
+# warna tema bisa langsung dipakai saat menggambar PNG.
 def _hex_rgb(color: str):
     return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
 
