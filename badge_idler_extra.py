@@ -2652,6 +2652,9 @@ RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "BadgeIdler-Extra"
 
 
+# autostart_command: perintah yang ditulis ke registry Run untuk autostart.
+# Versi frozen cukup exe + --autostart; versi source memakai pythonw.exe bila
+# ada supaya tidak muncul jendela konsol, lalu path script ini + --autostart.
 def autostart_command() -> str:
     if IS_FROZEN:
         return f'"{app_executable()}" --autostart'
