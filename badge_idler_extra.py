@@ -2678,6 +2678,9 @@ def get_autostart() -> bool:
         return False
 
 
+# set_autostart: tulis atau hapus value BadgeIdler-Extra di HKCU Run.
+# Menghapus saat value sudah tidak ada diabaikan, jadi mematikan dua kali
+# tetap aman; error registry lain tetap naik ke pemanggil.
 def set_autostart(enabled: bool) -> None:
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
