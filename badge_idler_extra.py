@@ -2576,6 +2576,9 @@ class Idler:
         if self.mode == "variety":
             self.variety_skipped += 1
 
+    # Idler._set_awake: cegah Windows tidur otomatis selama sesi berjalan lewat
+    # SetThreadExecutionState (layar tetap boleh mati); dipanggil stop() dengan
+    # False untuk melepasnya, dan kegagalan apa pun diabaikan diam-diam.
     @staticmethod
     def _set_awake(on: bool) -> None:
         """掛機時防止電腦「自動」睡眠（螢幕還是可以關）。"""
