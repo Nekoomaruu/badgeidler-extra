@@ -2665,6 +2665,9 @@ def autostart_command() -> str:
     return f'"{exe}" "{Path(__file__).resolve()}" --autostart'
 
 
+# get_autostart: autostart dianggap aktif hanya bila value BadgeIdler-Extra
+# ada di HKCU ...\CurrentVersion\Run; isi perintahnya tidak dicek di sini.
+# winreg tidak tersedia atau key/value tidak ada -> False.
 def get_autostart() -> bool:
     try:
         import winreg
