@@ -2719,6 +2719,9 @@ def acquire_single_instance() -> bool:
     return True
 
 
+# Bungkus piksel RGBA mentah jadi berkas PNG utuh (IHDR, IDAT, IEND).
+# Tiap chunk dilengkapi panjang dan CRC32 sesuai format PNG, data piksel
+# dikompresi zlib level 9; dipakai ikon/checkbox yang digambar sendiri.
 def _png_bytes(width: int, height: int, raw: bytes) -> bytes:
     """把 RGBA 像素（每列前面加一個 0）包成 PNG 檔。"""
     def chunk(kind: bytes, data: bytes) -> bytes:
