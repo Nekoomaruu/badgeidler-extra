@@ -2696,6 +2696,10 @@ def set_autostart(enabled: bool) -> None:
 _instance_mutex = None
 
 
+# acquire_single_instance: kunci satu instance lewat named mutex Windows
+# Local\BadgeIdler-Extra supaya dua program tidak berebut file state.
+# Error 183 (sudah ada) -> False; di luar Windows atau mutex gagal dibuat,
+# program tetap boleh jalan. Handle disimpan global agar tidak tertutup.
 def acquire_single_instance() -> bool:
     """同時只能開一個，避免兩個程式搶著改存檔。"""
     global _instance_mutex
