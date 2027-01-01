@@ -2598,6 +2598,9 @@ class Idler:
 # Windows 相關：Discord 有沒有開、開機自動啟動、只允許開一個
 # ============================================================================
 
+# is_discord_running: cek proses Discord lewat tasklist; True/False bila
+# berhasil dibaca, None bila bukan Windows, tasklist gagal, atau outputnya
+# kosong, supaya pemanggil tidak menganggap Discord mati padahal tak terbaca.
 def is_discord_running():
     """回傳 True / False；沒辦法判斷時回傳 None。"""
     if os.name != "nt":
