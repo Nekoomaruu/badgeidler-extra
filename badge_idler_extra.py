@@ -2620,6 +2620,9 @@ def is_discord_running():
     return False
 
 
+# find_discord: cari instalasi Discord di %LOCALAPPDATA% menurut daftar
+# DISCORD_INSTALLS (varian stabil/PTB/Canary); kembalikan path Update.exe dan
+# nama exe-nya untuk launch_discord, atau None bila tidak ada yang terpasang.
 def find_discord():
     """回傳 (Update.exe 路徑, Discord 執行檔名稱)；沒安裝回傳 None。"""
     base = os.environ.get("LOCALAPPDATA")
