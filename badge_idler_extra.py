@@ -2762,6 +2762,9 @@ def _in_rounded_rect(x: float, y: float, left: float, top: float, right: float, 
     return (x - nx) ** 2 + (y - ny) ** 2 <= radius * radius
 
 
+# Jarak terpendek dari titik (px, py) ke ruas garis a-b.
+# Proyeksi titik ke garis dijepit ke rentang 0..1 supaya titik terdekat
+# tidak lari melewati ujung ruas; dipakai menggambar garis/centang.
 def _distance_to_segment(px: float, py: float, a, b) -> float:
     (ax, ay), (bx, by) = a, b
     dx, dy = bx - ax, by - ay
