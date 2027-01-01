@@ -2635,6 +2635,9 @@ def find_discord():
     return None
 
 
+# launch_discord: buka Discord desktop lewat Update.exe hasil find_discord
+# dengan --processStart, mengikuti cara launcher Discord, bukan exe langsung.
+# Belum terpasang -> False; gagal membuka proses -> OSError naik ke pemanggil.
 def launch_discord() -> bool:
     """開啟 Discord 電腦版。沒安裝回傳 False；開啟失敗會丟出 OSError。"""
     found = find_discord()
