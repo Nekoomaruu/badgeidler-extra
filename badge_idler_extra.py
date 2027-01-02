@@ -2855,6 +2855,9 @@ def make_icon_png(size: int = 64) -> bytes:
     return _png_bytes(size, size, raw)
 
 
+# Bungkus ikon PNG beberapa ukuran menjadi satu berkas .ico Windows untuk
+# exe hasil kemasan. Header mencatat ukuran, panjang, dan offset tiap gambar;
+# ukuran 256 ditulis 0 sesuai format ICO.
 def make_icon_ico(sizes=(256, 64, 48, 32, 16)) -> bytes:
     """Windows 的 .ico 圖示檔（打包 exe 時用），每種尺寸都存成 PNG。"""
     images = [make_icon_png(size) for size in sizes]
