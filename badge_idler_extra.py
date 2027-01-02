@@ -2981,6 +2981,9 @@ class GamePicker(_TkFrame):
     def _filter_labels():
         return [t("filter_all"), t("filter_opened"), t("filter_unopened"), t("filter_new")]
 
+    # Cakupan pilihan saat ini dari indeks combobox, salah satu dari
+    # all/opened/unopened/new; indeks di luar daftar dianggap "all"
+    # supaya pemanggil tidak perlu memeriksa indeks combobox sendiri.
     def mode(self) -> str:
         """目前的範圍：all / opened / unopened / new"""
         index = self.cmb_filter.current()
