@@ -2920,6 +2920,9 @@ class GamePicker(_TkFrame):
     """搜尋框＋遊戲清單，讓使用者挑遊戲（multi=True 時可 Ctrl／Shift 多選）。"""
     MAX_SHOW = 300
 
+    # Bangun pemilih game: kotak cari, filter cakupan, tombol acak, dan
+    # listbox hasil (multi=True berarti bisa Ctrl/Shift multi-pilih);
+    # mode_key menyimpan cakupan, "new" yang kedaluwarsa kembali ke "all".
     def __init__(self, master, app, height: int = 7, mode_key=None, multi: bool = False):
         super().__init__(master)
         self.app = app
