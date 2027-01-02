@@ -2813,6 +2813,9 @@ def make_checkbox_png(size: int, checked: bool, hover: bool = False, gap: int = 
     return _render_png(size + gap, size, paint)
 
 
+# Gambar ikon program (kotak membulat warna aksen dengan bintang putih)
+# murni dengan Python, tanpa berkas gambar terpisah. Tiap piksel dihitung
+# cakupannya dari contoh 4x4 titik supaya sudut dan bintang tepinya halus.
 def make_icon_png(size: int = 64) -> bytes:
     """畫程式圖示（Discord 藍紫色圓角方塊＋白色星星），用純 Python 輸出 PNG，不需要另外的圖檔。"""
     accent = _hex_rgb(COLORS["accent"])
