@@ -2790,6 +2790,9 @@ def _render_png(width: int, height: int, paint, steps: int = 4) -> bytes:
     return _png_bytes(width, height, raw)
 
 
+# Gambar kotak centang sebagai PNG: kosong berupa bingkai gelap, tercentang
+# berupa latar aksen dengan tanda centang putih, dan hover mencerahkan tepinya.
+# Parameter gap menambah ruang transparan di kanan agar tidak menempel teks.
 def make_checkbox_png(size: int, checked: bool, hover: bool = False, gap: int = 0) -> bytes:
     """勾選框圖片：沒勾是深色圓角框，勾了是藍紫色底加白色勾勾。右邊多留 gap 像素透明的空間，跟文字隔開。"""
     box = _hex_rgb(COLORS["accent_hover" if hover else "accent"] if checked else COLORS["field"])
