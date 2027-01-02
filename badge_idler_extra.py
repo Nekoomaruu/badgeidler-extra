@@ -3004,6 +3004,9 @@ class GamePicker(_TkFrame):
             self.app.state.save()
         self.refresh(ensure=keep)
 
+    # Setelah bahasa berganti, isi ulang label filter dengan bahasa baru
+    # sambil mempertahankan indeks pilihan, lalu perbarui hint di bawah
+    # daftar supaya teksnya ikut berganti.
     def update_texts(self) -> None:
         """切換語言時更新下拉選單的文字。"""
         index = self.cmb_filter.current()
