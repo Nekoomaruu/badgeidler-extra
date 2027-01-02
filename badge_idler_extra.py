@@ -2893,6 +2893,9 @@ def use_dark_title_bar(window) -> None:
         pass
 
 
+# Di Windows, tandai proses sadar DPI supaya teks tidak buram di layar
+# resolusi tinggi; coba SetProcessDpiAwareness dulu, lalu cara lama
+# SetProcessDPIAware sebagai cadangan, dan diam saja bila keduanya gagal.
 def enable_dpi_awareness() -> None:
     """高解析度螢幕上字才不會糊。"""
     if os.name != "nt":
