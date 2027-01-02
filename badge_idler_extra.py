@@ -2869,6 +2869,9 @@ def make_icon_ico(sizes=(256, 64, 48, 32, 16)) -> bytes:
     return struct.pack("<HHH", 0, 1, len(images)) + entries + b"".join(images)
 
 
+# Minta Windows 10/11 menggambar title bar jendela dengan mode gelap lewat
+# DwmSetWindowAttribute, sekalian menyamakan warnanya dengan tema program.
+# Di luar Windows atau bila API gagal, diam saja dan tampilan bawaan dipakai.
 def use_dark_title_bar(window) -> None:
     """Windows 10／11：把視窗的標題列改成深色（不支援的 Windows 就維持原樣）。"""
     if os.name != "nt":
