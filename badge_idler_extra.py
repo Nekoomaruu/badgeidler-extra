@@ -2989,6 +2989,9 @@ class GamePicker(_TkFrame):
         index = self.cmb_filter.current()
         return PICK_MODES[index] if 0 <= index < len(PICK_MODES) else "all"
 
+    # Ganti cakupan secara programatis dan simpan ke setting bila ada
+    # mode_key; clear_search mengosongkan pencarian, sedangkan False
+    # mempertahankan teks cari dan game yang sedang dipilih (ensure).
     def set_mode(self, mode: str, clear_search: bool = True) -> None:
         """切換範圍。clear_search=True 會清掉搜尋文字（才看得到這個範圍的全部遊戲）；
         False 則保留搜尋文字和目前選的遊戲。"""
