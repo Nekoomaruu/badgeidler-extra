@@ -2772,6 +2772,9 @@ def _distance_to_segment(px: float, py: float, a, b) -> float:
     return math.hypot(px - ax - k * dx, py - ay - k * dy)
 
 
+# Render PNG dari fungsi paint(x, y) yang mengembalikan warna dan opasitas titik.
+# Tiap piksel dirata-rata dari steps x steps titik contoh supaya tepian bentuk
+# terlihat halus (anti-aliasing), lalu hasilnya dibungkus _png_bytes.
 def _render_png(width: int, height: int, paint, steps: int = 4) -> bytes:
     """用 paint(x, y) → (r, g, b, 不透明度) 畫一張 PNG；每個像素取 steps×steps 點平均，邊緣才平滑。"""
     raw = bytearray()
